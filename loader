@@ -1126,7 +1126,7 @@ function Loader:_addScriptButtons()
 end
 
 function Loader:_loadScript(url)
-    self.libs.Fluent:Notify({ Title = "Loading...", Content = "EH#1", Duration = 3 })
+    self.libs.Fluent:Notify({ Title = "Loading...", Content = url, Duration = 3 })
     if self.window and self.window.Destroy then
         self.window:Destroy()
     end
@@ -1161,12 +1161,20 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Ammo%20Per%20Click.txt"
         },
         {
+            Name = "+1 Assassin Leveling",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Assassin%20Leveling.txt"
+        },
+        {
             Name = "+1 Drain Water Per Click",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_1_Drain_Water.txt"
         },
         {
             Name = "+1 Football For Brainrots",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Football_For_Brain.txt"
+        },
+        {
+            Name = "+1 Health Per Click",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Health%20Per%20Click.txt"
         },
         {
             Name = "+1 Looks Per Click",
@@ -1211,6 +1219,10 @@ local Config = {
         {
             Name = "+1 Strength Per Click",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Strength%20Per%20Click.txt"
+        },
+        {
+            Name = "+1 Sukuna Evolution",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Sukuna%20Evolution.txt"
         },
         {
             Name = "+1 Superhero Evolution",
@@ -1285,8 +1297,16 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Clicker%20Simulator.txt"
         },
         {
+            Name = "Climb & Jump Tower",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20%26%20Jump%20Tower.txt"
+        },
+        {
             Name = "Climb For Eggs",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20For%20Eggs.txt"
+        },
+        {
+            Name = "Cultivation Unbound",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cultivation%20Unbound.txt"
         },
         {
             Name = "Demonology",
@@ -1317,6 +1337,14 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fake%20An%20Egg.txt"
         },
         {
+            Name = "Fall For Brainrots",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fall%20For%20Brainrots.txt"
+        },
+        {
+            Name = "Fish For Secret Animals",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fish%20For%20Secret%20Animals.txt"
+        },
+        {
             Name = "Flee The Facility",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Flee%20The%20Facility.txt"
         },
@@ -1337,8 +1365,16 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fust%20Survival.txt"
         },
         {
+            Name = "Guess The Slapper",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Guess%20The%20Slapper.txt"
+        },
+        {
             Name = "Huss Valley",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Huss_Valley.txt"
+        },
+        {
+            Name = "Illegal Soccer",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Illegal%20Soccer.txt"
         },
         {
             Name = "Jump For Animals",
@@ -1379,6 +1415,10 @@ local Config = {
         {
             Name = "Muscle Legends",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_ML.txt"
+        },
+        {
+            Name = "Net A Fish",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Net%20A%20Fish.txt"
         },
         {
             Name = "Nuke For Brainrot",
@@ -1465,8 +1505,16 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Survive%20The%20Sniper.txt"
         },
         {
+            Name = "Survive Your Ideas",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Survive%20Your%20Ideas.txt"
+        },
+        {
             Name = "Survive Zombie Arena",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Survive_Zombie.txt"
+        },
+        {
+            Name = "Tame An Animal",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Tame%20An%20Animal.txt"
         },
         {
             Name = "Tap Simulator",
