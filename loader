@@ -1261,14 +1261,6 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Be_A_Lucky_Block.txt"
         },
         {
-            Name = "Blade Ball",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Hub_Blade_Ball.lua.txt"
-        },
-        {
-            Name = "Break & Steal An Egg",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break__Steal_An_Egg.txt"
-        },
-        {
             Name = "Break Bones IV",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break_Bones_IV.txt"
         },
@@ -1409,10 +1401,6 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Moo%20Moo%20Mystery.txt"
         },
         {
-            Name = "Murder Mystery 2",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_MM2.txt"
-        },
-        {
             Name = "Muscle Legends",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_ML.txt"
         },
@@ -1435,18 +1423,6 @@ local Config = {
         {
             Name = "Operation One",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_OneTap.txt"
-        },
-        {
-            Name = "Pet Simulator 99",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_PS99.txt"
-        },
-        {
-            Name = "Plants vs Brainrots",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Plants_V_Brainrots.txt"
-        },
-        {
-            Name = "Pls Donate",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Pls%20Donate.txt"
         },
         {
             Name = "Punch Simulator",
@@ -1479,10 +1455,6 @@ local Config = {
         {
             Name = "Steal And Hatch Anime Eggs",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_And_Hatch_Anime_Eggs.txt"
-        },
-        {
-            Name = "Steal Animal Egg",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_Animal_Egg.txt"
         },
         {
             Name = "Steal From The Rich",
