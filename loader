@@ -1126,7 +1126,7 @@ function Loader:_addScriptButtons()
 end
 
 function Loader:_loadScript(url)
-    self.libs.Fluent:Notify({ Title = "Loading...", Content = url, Duration = 3 })
+    self.libs.Fluent:Notify({ Title = "Loading...", Content = "EH#1", Duration = 3 })
     if self.window and self.window.Destroy then
         self.window:Destroy()
     end
@@ -1201,6 +1201,10 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Collect_Minion.txt"
         },
         {
+            Name = "+1 Speed Evolve",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Evolve.txt"
+        },
+        {
             Name = "+1 Speed Monkey Escape",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Monkey_Esc.txt"
         },
@@ -1261,6 +1265,18 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Be_A_Lucky_Block.txt"
         },
         {
+            Name = "Bike For Egg",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Bike%20For%20Egg.txt"
+        },
+        {
+            Name = "Blade Ball",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Hub_Blade_Ball.lua.txt"
+        },
+        {
+            Name = "Break & Steal An Egg",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break__Steal_An_Egg.txt"
+        },
+        {
             Name = "Break Bones IV",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break_Bones_IV.txt"
         },
@@ -1295,6 +1311,10 @@ local Config = {
         {
             Name = "Climb For Eggs",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20For%20Eggs.txt"
+        },
+        {
+            Name = "Cold War",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cold%20War.txt"
         },
         {
             Name = "Cultivation Unbound",
@@ -1401,6 +1421,10 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Moo%20Moo%20Mystery.txt"
         },
         {
+            Name = "Murder Mystery 2",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_MM2.txt"
+        },
+        {
             Name = "Muscle Legends",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_ML.txt"
         },
@@ -1425,12 +1449,28 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_OneTap.txt"
         },
         {
+            Name = "Pet Simulator 99",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_PS99.txt"
+        },
+        {
+            Name = "Plants vs Brainrots",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Plants_V_Brainrots.txt"
+        },
+        {
+            Name = "Pls Donate",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Pls%20Donate.txt"
+        },
+        {
             Name = "Punch Simulator",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Punch_Simulator.txt"
         },
         {
             Name = "Ride A Pet",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Ride_A_Pet.lua.txt"
+        },
+        {
+            Name = "Rivals",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Rivals.txt"
         },
         {
             Name = "Sailor Peace",
@@ -1453,12 +1493,24 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sniper_Arena.txt"
         },
         {
+            Name = "Steal An Anime Pack",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20An%20Anime%20Pack.txt"
+        },
+        {
             Name = "Steal And Hatch Anime Eggs",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_And_Hatch_Anime_Eggs.txt"
         },
         {
+            Name = "Steal Animal Egg",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_Animal_Egg.txt"
+        },
+        {
             Name = "Steal From The Rich",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20From%20The%20Rich.txt"
+        },
+        {
+            Name = "Steal Spider Arms",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20Spider%20Arms.txt"
         },
         {
             Name = "Strongman Simulator",
@@ -1493,6 +1545,10 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Tap_Simulator.txt"
         },
         {
+            Name = "Throw An Egg Into Space",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Throw%20An%20Egg%20Into%20Space.txt"
+        },
+        {
             Name = "Throw Food For Animals",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Throw%20Food%20For%20Animals.txt"
         },
@@ -1503,6 +1559,10 @@ local Config = {
         {
             Name = "UBG v2",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20UBG%20v2.txt"
+        },
+        {
+            Name = "Volleyball Legends",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Volleyball%20Legends.txt"
         },
     },
 }
