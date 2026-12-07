@@ -43,804 +43,105 @@ if CheckSpy() then
     return
 end
 
-local game = game
-local request = rawget(getgenv(), "request") or rawget(getgenv(), "http_request")
-
-local D = function()
-    error("iblameaabis", 0)
-end
-
-local S = setmetatable({}, {
-    __index = function(t, k)
-        local o, s = pcall(game.GetService, game, k)
-        if not o or not s then
-            D()
-        end
-        rawset(t, k, s)
-        return s
-    end
-})
-
-local function A()
-    local s = game:GetService("AnimationClipProvider"):GetMemStats()
-    local a, b = 0, 0
-    for k, v in pairs(s) do
-        if type(k) == "string" then
-            a = a + 1
-        end
-        if type(v) == "number" then
-            b = b + 1
-        end
-    end
-    return a > 0 and b > 0 and a == b
-end
-
-spawn(function()
-    while true do
-        task.wait(0.1)
-        task.wait(0.5)
-    end
+local LeakD101 = game:GetService("LocalizationService")
+local LeakD102 = pcall(function()
+    local LeakD103 = LeakD101:GetTranslatorForLocaleAsync("tv-tv")
+    if typeof(LeakD103) ~= "Instance" then error("t detect pd", 0) end
+    if not LeakD103:IsA("Translator") then error("t detect pd", 0) end
+    local LeakD104 = LeakD103.LocaleId
+    if type(LeakD104) ~= "string" or #LeakD104 == 0 then error("t detect pd", 0) end
 end)
+if not LeakD102 then error("t detect pd", 0) end
 
-do
-    local m = S.MemStorageService
-    local s = math.log(100, 10)
-    m:SetItem("N1", tostring(s))
-    local b = tonumber(m:GetItem("N1"))
-    if b == nil or math.abs(b - 2) > 1e-9 then
-        D()
-    end
-end
+local LeakD105 = game:GetService("CaptureService")
+local LeakD106 = typeof(LeakD105.CaptureBegan)
+if LeakD106 ~= "RBXScriptSignal" then error("t detect pd", 0) end
+local LeakD107 = LeakD105.CaptureBegan:Connect(function() end)
+if typeof(LeakD107) ~= "RBXScriptConnection" then error("t detect pd", 0) end
+LeakD107:Disconnect()
+if LeakD107.Connected ~= false then error("t detect pd", 0) end
 
-spawn(function()
-    while wait(2) do
-        local c = S.CollectionService
-        local t = "__dt_" .. tostring(math.floor(os.clock() * 1e6) % 999983)
-    end
+local LeakD108 = game:GetService("ContextActionService")
+local LeakD109 = LeakD108:GetAllBoundActionInfo()
+if type(LeakD109) ~= "table" then error("t detect pd", 0) end
+LeakD108:BindAction("LeakD110", function() end, false, Enum.KeyCode.F)
+local LeakD111 = LeakD108:GetAllBoundActionInfo()
+if LeakD111["LeakD110"] == nil then error("t detect pd", 0) end
+if type(LeakD111["LeakD110"].inputTypes) ~= "table" then error("t detect pd", 0) end
+if LeakD111["LeakD110"].inputTypes[1] ~= Enum.KeyCode.F then error("t detect pd", 0) end
+LeakD108:UnbindAction("LeakD110")
+
+local LeakD112 = OverlapParams.new()
+if typeof(LeakD112) ~= "OverlapParams" then error("t detect pd", 0) end
+local LeakD113 = LeakD112.MaxParts
+if LeakD113 ~= 0 then error("t detect pd", 0) end
+local LeakD114 = LeakD112.FilterType
+if LeakD114 ~= Enum.RaycastFilterType.Exclude then error("t detect pd", 0) end
+LeakD112.MaxParts = 10
+if LeakD112.MaxParts ~= 10 then error("t detect pd", 0) end
+local LeakD115 = LeakD112.FilterDescendantsInstances
+if type(LeakD115) ~= "table" then error("t detect pd", 0) end
+if #LeakD115 ~= 0 then error("t detect pd", 0) end
+
+local RanTimes = 0
+local Connection = game:GetService("RunService").Heartbeat:Connect(function()
+    RanTimes = RanTimes + 1
 end)
+repeat
+    task.wait()
+until RanTimes >= 2
+Connection:Disconnect()
 
-for i = 1, 60 do
-    spawn(function()
-        while true do
-            task.wait(math.random(50, 500) / 1000)
-        end
-    end)
-end
-
-spawn(function()
-    while true do
-        local s = S.SoundService
-        task.wait(3)
-    end
-end)
-
-spawn(function()
-    while true do
-        local c = workspace.CurrentCamera
-        task.wait(4)
-    end
-end)
-
-spawn(function()
-    while true do
-        if math.abs(math.sin(0)) > 1e-9 then
-            D()
-        end
-        task.wait(1)
-    end
-end)
-
-spawn(function()
-    while true do
-        if string.len("Veloix") ~= 6 then
-            D()
-        end
-        task.wait(2)
-    end
-end)
-
-local M = S.MemStorageService
-local L = math.log(100, 10)
-M:SetItem("N2", tostring(L))
-local B = tonumber(M:GetItem("N2"))
-if B == nil then
-    D()
-end
-if math.abs(B - 2) > 1e-5 then
-    D()
-end
-
-local C = S.CollectionService
-local T = "VH_" .. tostring(math.floor(math.log(8, 2) * 1000))
-local P = Instance.new("Part")
-P.Parent = workspace
-C:AddTag(P, T)
-local G = C:GetTagged(T)
-if type(G) ~= "table" then
-    D()
-end
-if #G ~= 1 then
-    D()
-end
-if G[1] ~= P then
-    D()
-end
-C:RemoveTag(P, T)
-local H = C:GetTagged(T)
-if #H ~= 0 then
-    D()
-end
-P:Destroy()
-
-local SS = S.SoundService
-local DF = SS.DistanceFactor
-if DF <= 0 then
-    D()
-end
-local V128 = DF * math.pi
-local V129 = V128 / math.pi
-if math.abs(V129 - DF) > 1e-5 then
-    D()
-end
-M:SetItem("N3", tostring(math.floor(V128 * 10000)))
-local V131 = tonumber(M:GetItem("N3"))
-if V131 == nil then
-    D()
-end
-if V131 ~= math.floor(V128 * 10000) then
-    D()
-end
-
-local LP = S.Players.LocalPlayer
-local MT = LP.MembershipType
-if typeof(MT) ~= "EnumItem" then
-    D()
-end
-if MT.EnumType ~= Enum.MembershipType then
-    D()
-end
-local V134 = MT == Enum.MembershipType.None or MT == Enum.MembershipType.Premium
-if not V134 then
-    D()
-end
-local V135 = MT.Value
-if type(V135) ~= "number" then
-    D()
-end
-if V135 ~= 0 and V135 ~= 4 then
-    D()
-end
-local V136 = MT.Name
-if V136 ~= "None" and V136 ~= "Premium" then
-    D()
-end
-
-local MS = S.MarketplaceService
-if typeof(MS.PromptPremiumPurchase) ~= "function" then
-    D()
-end
-
-local _s = tonumber or tostring
-local _h = { ["hook"] = 1, ["closure"] = 1 }
-local _c = 0
-pcall(function()
-    for k, v in next, getfenv() do
-        for p, _ in next, _h do
-            if _s(k):lower():find(p) then
-                _c = _c + 99
-            end
-        end
-    end
-end)
-
-local D1 = game:GetService(string.char(80, 108, 97, 121, 101, 114, 115)).LocalPlayer
-local D2 = D1.MembershipType
-local t1 = typeof(D2) == string.char(69, 110, 117, 109, 73, 116, 101, 109) and 1 or 0
-local t2 = D2.EnumType == Enum.MembershipType and 2 or 0
-local D3 = (D2 == Enum.MembershipType.None or D2 == Enum.MembershipType.Premium) and 4 or 0
-local D4 = D2.Value
-local t3 = type(D4) == string.char(110, 117, 109, 98, 101, 114) and 8 or 0
-local t4 = (D4 == 0 or D4 == 4) and 16 or 0
-local D5 = D2.Name
-local t5 = (D5 == string.char(78, 111, 110, 101) or D5 == string.char(80, 114, 101, 109, 105, 117, 109)) and 32 or 0
-local D6 = game:GetService(string.char(77, 97, 114, 107, 101, 116, 112, 108, 97, 99, 101, 83, 101, 114, 118, 105, 99, 101))
-local D7 = typeof(D6.PromptPremiumPurchase) == string.char(102, 117, 110, 99, 116, 105, 111, 110) and 64 or 0
-local t8 = 128
-local t9 = 256
-local t10 = 512
-
-pcall(function()
-    local s1 = game:FindService(string.char(80, 108, 97, 121, 101, 114, 115))
-    local s2 = game:FindService(string.char(77, 97, 114, 107, 101, 116, 112, 108, 97, 99, 101, 83, 101, 114, 118, 105, 99, 101))
-    if not rawequal(s1, D1.Parent) or not rawequal(s2, D6) then
-        t10 = 0
-    end
-    if rawequal(game.GetService, nil) or rawequal(game.FindService, nil) then
-        t10 = 0
-    end
-end)
-
-local t11 = 1024
-pcall(function()
-    if debug.info(pcall, string.char(115)) ~= string.char(91, 67, 93) then
-        t11 = 0
-    end
-    if debug.info(rawequal, string.char(115)) ~= string.char(91, 67, 93) then
-        t11 = 0
-    end
-end)
-
-local t12 = 2048
-pcall(function()
-    local g = getrawmetatable and getrawmetatable(game) or {}
-    if type(g) == string.char(116, 97, 98, 108, 101) then
-        local n = rawget(g, string.char(95, 95, 110, 97, 109, 101, 99, 97, 108, 108))
-        if n and debug.info(n, string.char(115)) ~= string.char(91, 67, 93) then
-            t12 = 0
-        end
-    end
-end)
-
-local TR = false
-local ok, er = pcall(function()
-    local c1 = game.ClassName == "DataModel"
-    local c2 = workspace.ClassName == "Workspace"
-    local c3 = typeof(Enum.Material.Plastic) == "EnumItem"
-    local c4 = Enum.Material.Plastic.Value == 256
-    local c5 = typeof(game.Changed) == "RBXScriptSignal"
-    local c6 = typeof(workspace.Changed) == "RBXScriptSignal"
-    local rs = S.RunService
-    local c7 = rs.ClassName == "RunService"
-    local c8 = typeof(rs.Heartbeat) == "RBXScriptSignal"
-    local c9 = rs:IsClient() ~= rs:IsServer()
-    local p = Instance.new("Part")
-    local c10 = typeof(p) == "Instance" and p.ClassName == "Part"
-    p:Destroy()
-    local c11 = workspace:GetFullName() == "Workspace"
-    local cf = CFrame.new(1, 2, 3)
-    local c12 = cf.X == 1 and cf.Y == 2 and cf.Z == 3
-    local t1 = workspace.DistributedGameTime
+local ProjectDiamond_triggered = false
+local ProjectDiamond_ok, ProjectDiamond_err = pcall(function()
+    local ProjectDiamond_c1 = game.ClassName == "DataModel"
+    local ProjectDiamond_c2 = workspace.ClassName == "Workspace"
+    local ProjectDiamond_c3 = typeof(Enum.Material.Plastic) == "EnumItem"
+    local ProjectDiamond_c4 = Enum.Material.Plastic.Value == 256
+    local ProjectDiamond_c5 = typeof(game.Changed) == "RBXScriptSignal"
+    local ProjectDiamond_c6 = typeof(workspace.Changed) == "RBXScriptSignal"
+    local ProjectDiamond_rs = game:GetService("RunService")
+    local ProjectDiamond_c7 = ProjectDiamond_rs.ClassName == "RunService"
+    local ProjectDiamond_c8 = typeof(ProjectDiamond_rs.Heartbeat) == "RBXScriptSignal"
+    local ProjectDiamond_c9 = ProjectDiamond_rs:IsClient() ~= ProjectDiamond_rs:IsServer()
+    local ProjectDiamond_part = Instance.new("Part")
+    local ProjectDiamond_c10 = typeof(ProjectDiamond_part) == "Instance" and ProjectDiamond_part.ClassName == "Part"
+    ProjectDiamond_part:Destroy()
+    local ProjectDiamond_c11 = workspace:GetFullName() == "Workspace"
+    local ProjectDiamond_cf = CFrame.new(1, 2, 3)
+    local ProjectDiamond_c12 = ProjectDiamond_cf.X == 1 and ProjectDiamond_cf.Y == 2 and ProjectDiamond_cf.Z == 3
+    local ProjectDiamond_t1 = workspace.DistributedGameTime
     task.wait(0.1)
-    local t2 = workspace.DistributedGameTime
-    local c13 = (t2 - t1) > 0
-    local go, gu = pcall(function()
-        return S.HttpService:GenerateGUID(false)
+    local ProjectDiamond_t2 = workspace.DistributedGameTime
+    local ProjectDiamond_c13 = (ProjectDiamond_t2 - ProjectDiamond_t1) > 0
+    local ProjectDiamond_guid_ok, ProjectDiamond_guid = pcall(function()
+        return game:GetService("HttpService"):GenerateGUID(false)
     end)
-    local c14 = go and #gu == 36 and gu:sub(9, 9) == "-"
-    local ch = { c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14 }
-    local p = 0
-    for _, v in ipairs(ch) do
-        if v then
-            p = p + 1
+    local ProjectDiamond_c14 = ProjectDiamond_guid_ok and type(ProjectDiamond_guid) == "string" and #ProjectDiamond_guid == 36 and ProjectDiamond_guid:sub(9,9) == "-"
+    local ProjectDiamond_checks = {
+        ProjectDiamond_c1, ProjectDiamond_c2, ProjectDiamond_c3, ProjectDiamond_c4,
+        ProjectDiamond_c5, ProjectDiamond_c6, ProjectDiamond_c7, ProjectDiamond_c8,
+        ProjectDiamond_c9, ProjectDiamond_c10, ProjectDiamond_c11, ProjectDiamond_c12,
+        ProjectDiamond_c13, ProjectDiamond_c14
+    }
+    local ProjectDiamond_passed = 0
+    for _, ProjectDiamond_v in ipairs(ProjectDiamond_checks) do
+        if ProjectDiamond_v then
+            ProjectDiamond_passed = ProjectDiamond_passed + 1
         end
     end
-    if p < #ch then
-        TR = true
+    if ProjectDiamond_passed < #ProjectDiamond_checks then
+        ProjectDiamond_triggered = true
     end
 end)
-if not ok then
-    TR = true
+if not ProjectDiamond_ok then
+    ProjectDiamond_triggered = true
 end
-if TR then
-    task.delay(math.random(6, 7), function() end)
-    return
-end
-
-local V139 = pcall(function()
-    local V140 = S.AnimationClipProvider
-    if V140 == nil then
-        error("detected", 2)
-    end
-    if not A() then
-        error("detected", 2)
-    end
-    local V146 = S.Players
-    local V147 = V146:GetCharacterAppearanceInfoAsync(1)
-    if type(V147) ~= "table" then
-        error("detected", 2)
-    end
-    if type(V147.assets) ~= "table" then
-        error("detected", 2)
-    end
-    if type(V147.bodyColors) ~= "table" then
-        error("detected", 2)
-    end
-    if type(V147.scales) ~= "table" then
-        error("detected", 2)
-    end
-    local V148 = { "bodyType", "head", "height", "proportion", "depth", "width" }
-    for _, V149 in pairs(V148) do
-        if type(V147.scales[V149]) ~= "number" then
-            error("detected", 2)
-        end
-    end
-    local V150 = { "leftArmColorId", "torsoColorId", "rightArmColorId", "headColorId", "leftLegColorId", "rightLegColorId" }
-    for _, V151 in pairs(V150) do
-        if type(V147.bodyColors[V151]) ~= "number" then
-            error("detected", 2)
-        end
-    end
-    if #V147.assets == 0 then
-        error("detected", 2)
-    end
-    for _, V152 in pairs(V147.assets) do
-        if type(V152.id) ~= "number" then
-            error("detected", 2)
-        end
-        if type(V152.name) ~= "string" then
-            error("detected", 2)
-        end
-        if type(V152.assetType) ~= "table" then
-            error("detected", 2)
-        end
-        if type(V152.assetType.name) ~= "string" then
-            error("detected", 2)
-        end
-    end
-end)
-if not V139 then
-    error("detected", 2)
-end
-
-do
-    local s, e = pcall(function()
-        if not A() then
-            error("Veloix", 2)
-        end
-        local p = game:GetService("Players"):GetCharacterAppearanceInfoAsync(1)
-        if type(p) ~= "table" or type(p.assets) ~= "table" or #p.assets == 0 then
-            error("Veloix", 2)
-        end
+if ProjectDiamond_triggered then
+    task.delay(math.random(6, 7), function()
+        print("That was a good try my nga, gtfo rn!")
     end)
-    if not s then
-        error("detected", 2)
-    end
-end
-
-local R = t1 + t2 + t3 + t4 + t5 + D3 + D7 + t8 + t9 + t10 + t11 + t12
-local F = false
-pcall(function()
-    if _s(type):find(string.char(46, 108, 117, 97)) then
-        F = true
-    end
-end)
-local DIS = {
-    [4095] = function()
-        if _c == 0 and not F then
-        else
-            error("detected", 0)
-        end
-    end
-}
-DIS[R]()
-
-local n = 0
-local function C(f)
-    local s, r = pcall(f)
-    if not s or not r then
-        local p = math.floor(n / 38 * 100)
-        print("Check " .. p .. "% failed")
-        return false
-    end
-    n = n + 1
-    return true
-end
-
-if not C(function()
-    local c = workspace.CurrentCamera
-    local r = c:ScreenPointToRay(100, 100)
-    return typeof(r.Origin) == "Vector3"
-end) then
     return
-end
-
-if not C(function()
-    local cf = CFrame.new(5, 2, 1)
-    local p = Vector3.new(1, 0, 0)
-    local o = cf:PointToObjectSpace(cf:PointToWorldSpace(p))
-    return (o - p).Magnitude < 1e-6
-end) then
-    return
-end
-
-if not C(function()
-    return Enum.Font.SourceSans.Name == "SourceSans"
-end) then
-    return
-end
-
-if not C(function()
-    local ts = game:GetService("TweenService")
-    local p = Instance.new("Part")
-    local t = ts:Create(p, TweenInfo.new(.1), { Transparency = 1 })
-    p:Destroy()
-    return typeof(t) == "Instance" and t:IsA("Tween")
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("SoundService").AmbientReverb) == "EnumItem"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("SoundService").RespectFilteringEnabled) == "boolean"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("Lighting"):GetMinutesAfterMidnight()) == "number"
-end) then
-    return
-end
-
-if not C(function()
-    local l = game:GetService("Lighting")
-    local o = l.ClockTime
-    l.ClockTime = 12
-    local ok = l.ClockTime == 12
-    l.ClockTime = o
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    local p = Instance.new("Part", workspace)
-    local n = p:GetFullName()
-    p:Destroy()
-    return typeof(n) == "string" and n:find("Workspace")
-end) then
-    return
-end
-
-if not C(function()
-    local ps = game:GetService("PhysicsService")
-    return typeof(ps:GetCollisionGroupId("Default")) == "number"
-end) then
-    return
-end
-
-if not C(function()
-    local rp = RaycastParams.new()
-    return rp.IgnoreWater == false
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(Instance.new("HumanoidDescription")) == "Instance"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("VRService"):GetUserCFrame(Enum.UserCFrame.Head)) == "CFrame"
-end) then
-    return
-end
-
-if not C(function()
-    local rp = RaycastParams.new()
-    rp.CollisionGroup = "Default"
-    return rp.CollisionGroup == "Default"
-end) then
-    return
-end
-
-if not C(function()
-    local r = Region3int16.new(Vector3int16.new(0, 0, 0), Vector3int16.new(10, 10, 10))
-    return typeof(r) == "Region3int16"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(OverlapParams.new()) == "OverlapParams"
-end) then
-    return
-end
-
-if not C(function()
-    local o = OverlapParams.new()
-    o.FilterType = Enum.RaycastFilterType.Whitelist
-    return o.FilterType == Enum.RaycastFilterType.Whitelist
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(workspace.Terrain.WriteVoxels) == "function"
-end) then
-    return
-end
-
-if not C(function()
-    local m = Instance.new("MeshPart")
-    local ok = typeof(m.DoubleSided) == "boolean" and typeof(m.RenderFidelity) == "EnumItem"
-    m:Destroy()
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("UserInputService"):GetLastInputType()) == "EnumItem"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("GuiService"):GetGuiInset()) == "Vector2"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("GuiService"):IsTenFootInterface()) == "boolean"
-end) then
-    return
-end
-
-if not C(function()
-    local g = game:GetService("HttpService"):GenerateGUID(false)
-    return typeof(g) == "string" and #g > 5
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("Stats").PerformanceStats) == "Instance"
-end) then
-    return
-end
-
-if not C(function()
-    local l = game:GetService("LocalizationService")
-    local pl = game.Players.LocalPlayer
-    if not pl then
-        return false
-    end
-    local ok, tr = pcall(function()
-        return l:GetTranslatorForPlayerAsync(pl)
-    end)
-    return ok and typeof(tr) == "Instance"
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(workspace:GetServerTimeNow()) == "number"
-end) then
-    return
-end
-
-if not C(function()
-    local f = Instance.new("Folder")
-    f:SetAttribute("x", 123)
-    local v = f:GetAttribute("x")
-    f:Destroy()
-    return v == 123
-end) then
-    return
-end
-
-if not C(function()
-    local p = Instance.new("Part", workspace)
-    local pr = Instance.new("ProximityPrompt", p)
-    pr.ActionText = "Use"
-    local ok = pr.ActionText == "Use"
-    p:Destroy()
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    local h = Instance.new("Highlight")
-    h.FillColor = Color3.new(1, 0, 0)
-    local ok = typeof(h.FillColor) == "Color3"
-    h:Destroy()
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    local p1 = Instance.new("Part", workspace)
-    local p2 = Instance.new("Part", workspace)
-    local w = Instance.new("WeldConstraint", p1)
-    w.Part0 = p1
-    w.Part1 = p2
-    local ok = w.Part0 == p1 and w.Part1 == p2
-    p1:Destroy()
-    p2:Destroy()
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    local a = Instance.new("AlignOrientation")
-    local ok = typeof(a) == "Instance"
-    a:Destroy()
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    local pl = game.Players.LocalPlayer
-    if not pl then
-        return false
-    end
-    local pg = pl:FindFirstChild("PlayerGui")
-    return pg == nil or typeof(pg) == "Instance"
-end) then
-    return
-end
-
-if not C(function()
-    local a = Instance.new("Actor")
-    local ok = typeof(a) == "Instance"
-    a:Destroy()
-    return ok
-end) then
-    return
-end
-
-if not C(function()
-    return typeof(game:GetService("TextChatService").ChatVersion) == "EnumItem"
-end) then
-    return
-end
-
-if not C(function()
-    return Enum.EasingStyle.Bounce.Name == "Bounce"
-end) then
-    return
-end
-
-if not C(function()
-    local d = Instance.new("HumanoidDescription")
-    return typeof(d.BodyTypeScale) == "number"
-end) then
-    return
-end
-
-if not C(function()
-    local t = setmetatable({}, {
-        __tostring = function()
-            return "ok"
-        end
-    })
-    return tostring(t) == "ok"
-end) then
-    return
-end
-
-local LS = tonumber or tostring
-local LC = 0
-pcall(function()
-    for k, v in next, getfenv() do
-        if type(k) == "string" and (k:lower():find("hook") or k:lower():find("closure")) then
-            LC = 1
-        end
-    end
-end)
-
-local L1 = game:GetService(string.char(80, 108, 97, 121, 101, 114, 115)).LocalPlayer
-local L2 = L1.MembershipType
-local Lt1 = (typeof(L2) == string.char(69, 110, 117, 109, 73, 116, 101, 109) and L2.EnumType == Enum.MembershipType and (L2.Value == 0 or L2.Value == 4)) and 1 or 0
-local Lt2 = 1
-pcall(function()
-    local s1 = game:FindService(string.char(80, 108, 97, 121, 101, 114, 115))
-    if not rawequal(s1, L1.Parent) then
-        Lt2 = 0
-    end
-end)
-
-local Lt3 = 1
-pcall(function()
-    if type(pcall) ~= "function" or type(rawequal) ~= "function" then
-        Lt3 = 0
-    end
-end)
-
-local Lt4 = 1
-pcall(function()
-    local fps = workspace:GetRealPhysicsFPS()
-    if type(fps) ~= "number" or fps <= 0 or fps > 300 then
-        Lt4 = 0
-    end
-end)
-
-local Lt5 = 1
-pcall(function()
-    local h = game:GetService("HttpService")
-    local g1 = h:GenerateGUID(false)
-    local g2 = h:GenerateGUID(false)
-    if g1 == g2 or #g1 ~= 36 then
-        Lt5 = 0
-    end
-end)
-
-local Lt6 = 1
-pcall(function()
-    local t1 = os.clock()
-    for i = 1, 500 do
-        local a, b = "x", "x"
-        local c = (a == b)
-    end
-    local d1 = os.clock() - t1
-    local t2 = os.clock()
-    for i = 1, 500 do
-        local a, b = "x" .. i, "x" .. i
-        local c = (a == b)
-    end
-    local d2 = os.clock() - t2
-    if d1 >= d2 * 2 then
-        Lt6 = 0
-    end
-end)
-
-local Lt7 = 1
-pcall(function()
-    local nan = 0 / 0
-    if math.max(nan, 1) == math.max(nan, 1) and nan == nan then
-        Lt7 = 0
-    end
-end)
-
-local Lt8 = 1
-pcall(function()
-    local c = 0
-    local f1 = function()
-        c = c + 1
-    end
-    local f2 = function()
-        return c
-    end
-    local t1 = os.clock()
-    for i = 1, 1000 do
-        f1()
-    end
-    local d1 = os.clock() - t1
-    local t2 = os.clock()
-    for i = 1, 1000 do
-        f2()
-    end
-    local d2 = os.clock() - t2
-    if d1 <= d2 * 0.3 or d1 >= d2 * 10 then
-        Lt8 = 0
-    end
-end)
-
-local Lt9 = 1
-local Lt10 = 1
-pcall(function()
-    local m = game:GetService("MemStorageService")
-    m:SetItem("Veloix_x", "v")
-    if m:GetItem("Veloix_x") ~= "v" then
-        Lt10 = 0
-    end
-end)
-
-local Lt11 = 1
-pcall(function()
-    local g_id = game:GetDebugId(0)
-    local w_id = workspace:GetDebugId(0)
-    if g_id == w_id or type(g_id) ~= "string" or #g_id == 0 then
-        Lt11 = 0
-    end
-end)
-
-if LC > 0 or Lt1 + Lt2 + Lt3 + Lt4 + Lt5 + Lt6 + Lt7 + Lt8 + Lt9 + Lt10 + Lt11 ~= 11 then
-    error("iblameaabis", 0)
-else
 end
 
 local RED_ACCENT = Color3.fromRGB(60, 60, 70)
