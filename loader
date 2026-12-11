@@ -678,6 +678,10 @@ local Config = {
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dungeon%20Quest%20Reborn.txt"
         },
         {
+            Name = "Don't Steal My Eggs",
+            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Don't%20Steal%20My%20Eggs.txt"
+        },
+        {
             Name = "Evade",
             Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Evade.txt"
         },
