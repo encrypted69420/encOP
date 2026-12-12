@@ -381,550 +381,1847 @@ local function CreateLoadingScreen()
 end
 
 local function ExecuteHub()
-local Loader = {}
-Loader.__index = Loader
-
-function Loader.new(cfg)
-    local self = setmetatable({}, Loader)
-    self.cfg = cfg
-    local fluentOk, fluentLib = pcall(function()
-        return loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
-    end)
-    if not fluentOk or not fluentLib then
-        return self
-    end
-    self.libs = { Fluent = fluentLib }
-    self:_initUI()
-    return self
-end
-
-function Loader:_initUI()
-    if not self.libs.Fluent then return end
-    local win = self.libs.Fluent:CreateWindow(self.cfg.Window)
-    if not win then return end
-    self.window = win
-    self.tabs = {
-        Scripts = win:AddTab({ Title = "Scripts", Icon = "list" }),
-        Info = win:AddTab({ Title = "Info", Icon = "info" })
-    }
-    self:_addScriptButtons()
-    self:_addInfo()
-end
-
-function Loader:_addScriptButtons()
-    local scripts = self.cfg.Scripts
-    for i = 1, #scripts do
-        local script = scripts[i]
-        self.tabs.Scripts:AddButton({
-            Title = script.Name,
-            Description = "Click to load " .. script.Name,
-            Tooltip = script.Url,
-            Callback = function()
-                self:_loadScript(script.Url)
-            end
-        })
-    end
-end
-
-function Loader:_loadScript(url)
-    self.libs.Fluent:Notify({ Title = "Loading...", Content = "EH#1", Duration = 3 })
-    if self.window and self.window.Destroy then
-        self.window:Destroy()
-    end
-    if self.libs.Fluent and self.libs.Fluent.Unload then
-        self.libs.Fluent:Unload()
-    end
-    pcall(function()
-        loadstring(game:HttpGet(url))()
-    end)
-end
-
-function Loader:_addInfo()
-    self.tabs.Info:AddParagraph({
-        Title = "About",
-        Content = "Enchanted Hub Loader\nScripts by @iblameaabis\n\nSelect a script from the Scripts tab. Loader UI will close after loading."
-    })
-end
-
 local Config = {
     Window = {
-        Title        = "Enchanted Hub Loader",
-        SubTitle     = "Scripts by @iblameaabis",
-        TabWidth     = 160,
-        Size         = UDim2.fromOffset(580, 460),
-        Acrylic      = true,
-        Theme        = "Viow Mars",
-        MinimizeKey  = Enum.KeyCode.LeftControl
+        Title       = "Enchanted Hub Loader",
+        SubTitle    = "Scripts by @iblameaabis",
+        TabWidth    = 160,
+        Size        = UDim2.fromOffset(820, 560),
+        Acrylic     = true,
+        Theme       = "Viow Mars",
+        MinimizeKey = Enum.KeyCode.LeftControl
     },
     Scripts = {
-        {
-            Name = "+1 Ammo Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Ammo%20Per%20Click.txt"
-        },
-        {
-            Name = "+1 Assassin Leveling",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Assassin%20Leveling.txt"
-        },
-        {
-            Name = "+1 Drain Water Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_1_Drain_Water.txt"
-        },
-        {
-            Name = "+1 Football For Brainrots",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Football_For_Brain.txt"
-        },
-        {
-            Name = "+1 Health Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Health%20Per%20Click.txt"
-        },
-        {
-            Name = "+1 Looks Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Looks%20Per%20Click.txt"
-        },
-        {
-            Name = "+1 Loot Evo",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Loot%20Evo.txt"
-        },
-        {
-            Name = "+1 Loot To Forge",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_1_Loot_To_Forge.txt"
-        },
-        {
-            Name = "+1 Money Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20money%20per%20click.txt"
-        },
-        {
-            Name = "+1 Samurai Adventure",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Samurai%20Adventure.txt"
-        },
-        {
-            Name = "+1 Speed Bridge Build",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Bridge_Build.txt"
-        },
-        {
-            Name = "+1 Speed Car Escape",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Car%20Escape.txt"
-        },
-        {
-            Name = "+1 Speed Collect Minions",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Collect_Minion.txt"
-        },
-        {
-            Name = "+1 Speed Evolve",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Evolve.txt"
-        },
-        {
-            Name = "+1 Speed Monkey Escape",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Monkey_Esc.txt"
-        },
-        {
-            Name = "+1 Speed Ninja Escape",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Ninja%20Escape.txt"
-        },
-        {
-            Name = "+1 Speed Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Per_Click.txt"
-        },
-        {
-            Name = "+1 Speedster Escape",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speedster_Escape.txt"
-        },
-        {
-            Name = "+1 Strength Per Click",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Strength%20Per%20Click.txt"
-        },
-        {
-            Name = "+1 Sukuna Evolution",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Sukuna%20Evolution.txt"
-        },
-        {
-            Name = "+1 Superhero Evolution",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Superhero%20Evolution.txt"
-        },
-        {
-            Name = "Anime Power",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Anime_Power.txt"
-        },
-        {
-            Name = "Arise Crossover",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Arise_Crossover.txt"
-        },
-        {
-            Name = "Arm Wrestling Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Arm%20Wrestling%20Simulator.txt"
-        },
-        {
-            Name = "Arsenal",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Arsenal.txt"
-        },
-        {
-            Name = "Aura For Brainrots",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Aura%20For%20Brainrots.txt"
-        },
-        {
-            Name = "Ball VS Ball",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Ball%20VS%20Ball.txt"
-        },
-        {
-            Name = "Basketball Legends",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_BasketBall_Legends.txt"
-        },
-        {
-            Name = "Be a Lucky Block",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Be_A_Lucky_Block.txt"
-        },
-        {
-            Name = "Be A Lucky Fish",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Be%20A%20Lucky%20Fish.txt"
-        },
-        {
-            Name = "Be A Thief",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Be%20A%20Thief.txt"
-        },
-        {
-            Name = "Bike For Egg",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Bike%20For%20Egg.txt"
-        },
-        {
-            Name = "Blade Ball",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Hub_Blade_Ball.lua.txt"
-        },
-        {
-            Name = "Break & Steal An Egg",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break__Steal_An_Egg.txt"
-        },
-        {
-            Name = "Break Bones IV",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break_Bones_IV.txt"
-        },
-        {
-            Name = "Bubble Gum Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_BubbleGum.txt"
-        },
-        {
-            Name = "Build A Boat For Treasure",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_babft.txt"
-        },
-        {
-            Name = "Bullets VS Everything",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Bullets%20VS%20Everything.txt"
-        },
-        {
-            Name = "Car Dealership Tycoon",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Car_Dealership.txt"
-        },
-        {
-            Name = "Cast For Fish",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cast%20For%20Fish.txt"
-        },
-        {
-            Name = "Chameleon",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Chameleon.txt"
-        },
-        {
-            Name = "Chicken Farm",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Chicken%20Farm.txt"
-        },
-        {
-            Name = "Chop Trees For Treasure",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Chop%20Trees%20For%20Treasure.txt"
-        },
-        {
-            Name = "Clicker Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Clicker%20Simulator.txt"
-        },
-        {
-            Name = "Climb & Jump Tower",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20%26%20Jump%20Tower.txt"
-        },
-        {
-            Name = "Climb For Eggs",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20For%20Eggs.txt"
-        },
-        {
-            Name = "Cold War",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cold%20War.txt"
-        },
-        {
-            Name = "Cultivation Unbound",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cultivation%20Unbound.txt"
-        },
-        {
-            Name = "Demonology",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Demonology.txt"
-        },
-        {
-            Name = "Dig & Clean",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dig%20%26%20Clean.txt"
-        },
-        {
-            Name = "Dig For Dinos",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dig%20For%20Dinos.txt"
-        },
-        {
-            Name = "Doors",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Doors.txt"
-        },
-        {
-            Name = "Drill Blocks For Brainrots",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Drill%20Blocks%20For%20Brainrots.txt"
-        },
-        {
-            Name = "Dueling Grounds",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dueling%20Grounds.txt"
-        },
-        {
-            Name = "Dungeon Quest Reborn",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dungeon%20Quest%20Reborn.txt"
-        },
-        {
-            Name = "Don't Steal My Eggs",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Don't%20Steal%20My%20Eggs.txt"
-        },
-        {
-            Name = "Evade",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Evade.txt"
-        },
-        {
-            Name = "Fake An Egg",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fake%20An%20Egg.txt"
-        },
-        {
-            Name = "Fall For Brainrots",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fall%20For%20Brainrots.txt"
-        },
-        {
-            Name = "Fish For Secret Animals",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fish%20For%20Secret%20Animals.txt"
-        },
-        {
-            Name = "Flee The Facility",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Flee%20The%20Facility.txt"
-        },
-        {
-            Name = "Fling Things & People",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fling%20Things%20%26%20People.txt"
-        },
-        {
-            Name = "Forsaken",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Forsaken.txt"
-        },
-        {
-            Name = "Funky Friday",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Funky%20Friday.txt"
-        },
-        {
-            Name = "Fust Survival",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fust%20Survival.txt"
-        },
-        {
-            Name = "Guess The Slapper",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Guess%20The%20Slapper.txt"
-        },
-        {
-            Name = "Huss Valley",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Huss_Valley.txt"
-        },
-        {
-            Name = "Illegal Soccer",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Illegal%20Soccer.txt"
-        },
-        {
-            Name = "Jump For Animals",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Jump_For_Animals.lua.txt"
-        },
-        {
-            Name = "Knife Duels",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Knife_VS_Duels.txt"
-        },
-        {
-            Name = "Legends of Speed",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Los.txt"
-        },
-        {
-            Name = "Lift a Cube",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Lift_A_Cube.txt"
-        },
-        {
-            Name = "Merge A Nuke",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Merge_Nuke.txt"
-        },
-        {
-            Name = "Merge For SPEED",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Merge%20For%20SPEED.txt"
-        },
-        {
-            Name = "Midnight Chasers: Highway Racing",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Midnight_Chaser.txt"
-        },
-        {
-            Name = "Moo Moo Mystery",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Moo%20Moo%20Mystery.txt"
-        },
-        {
-            Name = "Murder Mystery 2",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_MM2.txt"
-        },
-        {
-            Name = "Muscle Legends",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_ML.txt"
-        },
-        {
-            Name = "My Cookie Factory",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20My%20Cookie%20Factory.txt"
-        },
-        {
-            Name = "Net A Fish",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Net%20A%20Fish.txt"
-        },
-        {
-            Name = "Nuke For Brainrot",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Nuke%20For%20Brainrot.txt"
-        },
-        {
-            Name = "Obby But Your On a Bike",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Obby%20But%20Your%20On%20a%20Bike.txt"
-        },
-        {
-            Name = "One Tap",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_OneTap.txt"
-        },
-        {
-            Name = "Operation One",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_OneTap.txt"
-        },
-        {
-            Name = "Pet Simulator 99",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_PS99.txt"
-        },
-        {
-            Name = "Plants vs Brainrots",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Plants_V_Brainrots.txt"
-        },
-        {
-            Name = "Pls Donate",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Pls%20Donate.txt"
-        },
-        {
-            Name = "Punch Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Punch_Simulator.txt"
-        },
-        {
-            Name = "Ride A Pet",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Ride_A_Pet.lua.txt"
-        },
-        {
-            Name = "Rivals",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Rivals.txt"
-        },
-        {
-            Name = "Rob Rush",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Rob%20Rush.txt"
-        },
-        {
-            Name = "Sailor Peace",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Sailor%20Peace.txt"
-        },
-        {
-            Name = "Sailor Piece",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sailor_Piece.txt"
-        },
-        {
-            Name = "Sell Lemons",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sell_Lemons.txt"
-        },
-        {
-            Name = "Slime RNG",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Slime_RNG.txt"
-        },
-        {
-            Name = "Snipe For Animals",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Snipe%20For%20Animals.txt"
-        },
-        {
-            Name = "Sniper Arena",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sniper_Arena.txt"
-        },
-        {
-            Name = "Steal An Anime Pack",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20An%20Anime%20Pack.txt"
-        },
-        {
-            Name = "Steal And Hatch Anime Eggs",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_And_Hatch_Anime_Eggs.txt"
-        },
-        {
-            Name = "Steal Animal Egg",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_Animal_Egg.txt"
-        },
-        {
-            Name = "Steal From The Rich",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20From%20The%20Rich.txt"
-        },
-        {
-            Name = "Steal Spider Arms",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20Spider%20Arms.txt"
-        },
-        {
-            Name = "Strongman Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Strongman%20Simulator.txt"
-        },
-        {
-            Name = "Supermarket Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Supermarket.txt"
-        },
-        {
-            Name = "Superpower Training Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Superpower%20Training%20Simulator.txt"
-        },
-        {
-            Name = "Superstar Baseball",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Superstar%20Baseball.txt"
-        },
-        {
-            Name = "Survive The Sniper",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Survive%20The%20Sniper.txt"
-        },
-        {
-            Name = "Survive Your Ideas",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Survive%20Your%20Ideas.txt"
-        },
-        {
-            Name = "Survive Zombie Arena",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Survive_Zombie.txt"
-        },
-        {
-            Name = "Tame An Animal",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Tame%20An%20Animal.txt"
-        },
-        {
-            Name = "Tap Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Tap_Simulator.txt"
-        },
-        {
-            Name = "Throw An Egg Into Space",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Throw%20An%20Egg%20Into%20Space.txt"
-        },
-        {
-            Name = "Throw Food For Animals",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Throw%20Food%20For%20Animals.txt"
-        },
-        {
-            Name = "Tower Defence Simulator",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Tower%20Defence%20Simulator.txt"
-        },
-        {
-            Name = "UBG v2",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20UBG%20v2.txt"
-        },
-        {
-            Name = "Volleyball Legends",
-            Url  = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Volleyball%20Legends.txt"
-        },
+        { Name = "+1 Ammo Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Ammo%20Per%20Click.txt" },
+        { Name = "+1 Assassin Leveling", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Assassin%20Leveling.txt" },
+        { Name = "+1 Drain Water Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_1_Drain_Water.txt" },
+        { Name = "+1 Football For Brainrots", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Football_For_Brain.txt" },
+        { Name = "+1 Health Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Health%20Per%20Click.txt" },
+        { Name = "+1 Looks Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Looks%20Per%20Click.txt" },
+        { Name = "+1 Loot Evo", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Loot%20Evo.txt" },
+        { Name = "+1 Loot To Forge", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_1_Loot_To_Forge.txt" },
+        { Name = "+1 Money Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20money%20per%20click.txt" },
+        { Name = "+1 Samurai Adventure", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Samurai%20Adventure.txt" },
+        { Name = "+1 Speed Bridge Build", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Bridge_Build.txt" },
+        { Name = "+1 Speed Car Escape", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Car%20Escape.txt" },
+        { Name = "+1 Speed Collect Minions", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Collect_Minion.txt" },
+        { Name = "+1 Speed Evolve", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Evolve.txt" },
+        { Name = "+1 Speed Monkey Escape", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Monkey_Esc.txt" },
+        { Name = "+1 Speed Ninja Escape", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Speed%20Ninja%20Escape.txt" },
+        { Name = "+1 Speed Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speed_Per_Click.txt" },
+        { Name = "+1 Speedster Escape", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Speedster_Escape.txt" },
+        { Name = "+1 Strength Per Click", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Strength%20Per%20Click.txt" },
+        { Name = "+1 Sukuna Evolution", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Sukuna%20Evolution.txt" },
+        { Name = "+1 Superhero Evolution", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20%2B1%20Superhero%20Evolution.txt" },
+        { Name = "Anime Power", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Anime_Power.txt" },
+        { Name = "Arise Crossover", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Arise_Crossover.txt" },
+        { Name = "Arm Wrestling Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Arm%20Wrestling%20Simulator.txt" },
+        { Name = "Arsenal", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Arsenal.txt" },
+        { Name = "Aura For Brainrots", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Aura%20For%20Brainrots.txt" },
+        { Name = "Ball VS Ball", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Ball%20VS%20Ball.txt" },
+        { Name = "Basketball Legends", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_BasketBall_Legends.txt" },
+        { Name = "Be a Lucky Block", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Be_A_Lucky_Block.txt" },
+        { Name = "Be A Lucky Fish", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Be%20A%20Lucky%20Fish.txt" },
+        { Name = "Be A Thief", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Be%20A%20Thief.txt" },
+        { Name = "Bike For Egg", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Bike%20For%20Egg.txt" },
+        { Name = "Blade Ball", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Hub_Blade_Ball.lua.txt" },
+        { Name = "Break & Steal An Egg", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break__Steal_An_Egg.txt" },
+        { Name = "Break Bones IV", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Break_Bones_IV.txt" },
+        { Name = "Bubble Gum Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_BubbleGum.txt" },
+        { Name = "Build A Boat For Treasure", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_babft.txt" },
+        { Name = "Bullets VS Everything", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Bullets%20VS%20Everything.txt" },
+        { Name = "Car Dealership Tycoon", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Car_Dealership.txt" },
+        { Name = "Cast For Fish", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cast%20For%20Fish.txt" },
+        { Name = "Chameleon", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Chameleon.txt" },
+        { Name = "Chicken Farm", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Chicken%20Farm.txt" },
+        { Name = "Chop Trees For Treasure", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Chop%20Trees%20For%20Treasure.txt" },
+        { Name = "Clicker Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Clicker%20Simulator.txt" },
+        { Name = "Climb & Jump Tower", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20%26%20Jump%20Tower.txt" },
+        { Name = "Climb For Eggs", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Climb%20For%20Eggs.txt" },
+        { Name = "Cold War", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cold%20War.txt" },
+        { Name = "Cultivation Unbound", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Cultivation%20Unbound.txt" },
+        { Name = "Demonology", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Demonology.txt" },
+        { Name = "Dig & Clean", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dig%20%26%20Clean.txt" },
+        { Name = "Dig For Dinos", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dig%20For%20Dinos.txt" },
+        { Name = "Don't Steal My Eggs", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Don't%20Steal%20My%20Eggs.txt" },
+        { Name = "Doors", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Doors.txt" },
+        { Name = "Drill Blocks For Brainrots", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Drill%20Blocks%20For%20Brainrots.txt" },
+        { Name = "Dueling Grounds", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dueling%20Grounds.txt" },
+        { Name = "Dungeon Quest Reborn", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Dungeon%20Quest%20Reborn.txt" },
+        { Name = "Evade", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Evade.txt" },
+        { Name = "Fake An Egg", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fake%20An%20Egg.txt" },
+        { Name = "Fall For Brainrots", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fall%20For%20Brainrots.txt" },
+        { Name = "Fish For Secret Animals", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fish%20For%20Secret%20Animals.txt" },
+        { Name = "Flee The Facility", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Flee%20The%20Facility.txt" },
+        { Name = "Fling Things & People", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fling%20Things%20%26%20People.txt" },
+        { Name = "Forsaken", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Forsaken.txt" },
+        { Name = "Funky Friday", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Funky%20Friday.txt" },
+        { Name = "Fust Survival", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Fust%20Survival.txt" },
+        { Name = "Guess The Slapper", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Guess%20The%20Slapper.txt" },
+        { Name = "Huss Valley", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Huss_Valley.txt" },
+        { Name = "Illegal Soccer", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Illegal%20Soccer.txt" },
+        { Name = "Jump For Animals", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Jump_For_Animals.lua.txt" },
+        { Name = "Knife Duels", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Knife_VS_Duels.txt" },
+        { Name = "Legends of Speed", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Los.txt" },
+        { Name = "Lift a Cube", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Lift_A_Cube.txt" },
+        { Name = "Merge A Nuke", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Merge_Nuke.txt" },
+        { Name = "Merge For SPEED", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Merge%20For%20SPEED.txt" },
+        { Name = "Midnight Chasers: Highway Racing", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Midnight_Chaser.txt" },
+        { Name = "Moo Moo Mystery", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Moo%20Moo%20Mystery.txt" },
+        { Name = "Murder Mystery 2", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_MM2.txt" },
+        { Name = "Muscle Legends", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_ML.txt" },
+        { Name = "My Cookie Factory", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20My%20Cookie%20Factory.txt" },
+        { Name = "Net A Fish", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Net%20A%20Fish.txt" },
+        { Name = "Nuke For Brainrot", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Nuke%20For%20Brainrot.txt" },
+        { Name = "Obby But Your On a Bike", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Obby%20But%20Your%20On%20a%20Bike.txt" },
+        { Name = "One Tap", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_OneTap.txt" },
+        { Name = "Operation One", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_OneTap.txt" },
+        { Name = "Pet Simulator 99", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_PS99.txt" },
+        { Name = "Plants vs Brainrots", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Plants_V_Brainrots.txt" },
+        { Name = "Pls Donate", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Pls%20Donate.txt" },
+        { Name = "Punch Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Punch_Simulator.txt" },
+        { Name = "Ride A Pet", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Ride_A_Pet.lua.txt" },
+        { Name = "Rivals", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Rivals.txt" },
+        { Name = "Rob Rush", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Rob%20Rush.txt" },
+        { Name = "Sailor Peace", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Sailor%20Peace.txt" },
+        { Name = "Sailor Piece", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sailor_Piece.txt" },
+        { Name = "Sell Lemons", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sell_Lemons.txt" },
+        { Name = "Slime RNG", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Slime_RNG.txt" },
+        { Name = "Snipe For Animals", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Snipe%20For%20Animals.txt" },
+        { Name = "Sniper Arena", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Sniper_Arena.txt" },
+        { Name = "Steal An Anime Pack", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20An%20Anime%20Pack.txt" },
+        { Name = "Steal And Hatch Anime Eggs", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_And_Hatch_Anime_Eggs.txt" },
+        { Name = "Steal Animal Egg", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Steal_Animal_Egg.txt" },
+        { Name = "Steal From The Rich", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20From%20The%20Rich.txt" },
+        { Name = "Steal Spider Arms", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Steal%20Spider%20Arms.txt" },
+        { Name = "Strongman Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Strongman%20Simulator.txt" },
+        { Name = "Supermarket Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Supermarket.txt" },
+        { Name = "Superpower Training Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Superpower%20Training%20Simulator.txt" },
+        { Name = "Superstar Baseball", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Superstar%20Baseball.txt" },
+        { Name = "Survive The Sniper", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Survive%20The%20Sniper.txt" },
+        { Name = "Survive Your Ideas", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Survive%20Your%20Ideas.txt" },
+        { Name = "Survive Zombie Arena", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Survive_Zombie.txt" },
+        { Name = "Tame An Animal", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Tame%20An%20Animal.txt" },
+        { Name = "Tap Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/obf2_Enchanted_Tap_Simulator.txt" },
+        { Name = "Throw An Egg Into Space", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Throw%20An%20Egg%20Into%20Space.txt" },
+        { Name = "Throw Food For Animals", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Throw%20Food%20For%20Animals.txt" },
+        { Name = "Tower Defence Simulator", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Tower%20Defence%20Simulator.txt" },
+        { Name = "UBG v2", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20UBG%20v2.txt" },
+        { Name = "Volleyball Legends", Url = "https://raw.githubusercontent.com/encrypted69420/encOP/refs/heads/main/Enchanted%20Volleyball%20Legends.txt" },
     },
 }
 
-Loader.new(Config)
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local Stats = game:GetService("Stats")
+
+local LocalPlayer = Players.LocalPlayer
+
+local function resolveGuiParent()
+    local ok, res = pcall(function()
+        if gethui then return gethui() end
+        return nil
+    end)
+    if ok and res then return res end
+    local playerGui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+    if playerGui then return playerGui end
+    return CoreGui
+end
+
+local GUI_PARENT = resolveGuiParent()
+
+local function httpGet(url)
+    local ok, res
+    if syn and syn.request then
+        ok, res = pcall(syn.request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if http and http.request then
+        ok, res = pcall(http.request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if request then
+        ok, res = pcall(request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if http_request then
+        ok, res = pcall(http_request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if httpget then
+        ok, res = pcall(httpget, url)
+        if ok and type(res) == "string" then return res end
+    end
+    ok, res = pcall(function() return game:HttpGet(url) end)
+    if ok and type(res) == "string" then return res end
+    return nil
+end
+
+local compile = loadstring or load
+
+local Theme = {
+    Bg          = Color3.fromHex("#050505"),
+    Bg2         = Color3.fromHex("#0c0c0c"),
+    Card        = Color3.fromHex("#141414"),
+    Elevated    = Color3.fromHex("#1f1f1f"),
+    Primary     = Color3.fromHex("#E50914"),
+    Highlight   = Color3.fromHex("#FF3030"),
+    Text        = Color3.fromHex("#FFFFFF"),
+    TextDim     = Color3.fromHex("#A0A0A0"),
+    TextFaint   = Color3.fromHex("#555555"),
+    Success     = Color3.fromHex("#20D66B"),
+    Error       = Color3.fromHex("#FF4545"),
+    Border      = Color3.fromRGB(60, 15, 18),
+    BorderSoft  = Color3.fromRGB(35, 10, 12),
+}
+
+local LogoAsset = "133133211070548"
+local LogoImage = "rbxassetid://" .. LogoAsset
+
+local connections = {}
+local destroyed = false
+
+local function track(c)
+    if c then table.insert(connections, c) end
+    return c
+end
+
+local function new(class, props, children)
+    local inst = Instance.new(class)
+    if props then
+        for k, v in pairs(props) do
+            if k ~= "Parent" then
+                inst[k] = v
+            end
+        end
+    end
+    if children then
+        for _, child in ipairs(children) do
+            child.Parent = inst
+        end
+    end
+    if props and props.Parent then
+        inst.Parent = props.Parent
+    end
+    return inst
+end
+
+local function corner(parent, radius)
+    return new("UICorner", { CornerRadius = UDim.new(0, radius), Parent = parent })
+end
+
+local function stroke(parent, color, thickness, transparency)
+    return new("UIStroke", {
+        Color = color or Theme.Border,
+        Thickness = thickness or 1,
+        Transparency = transparency or 0.5,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Parent = parent,
+    })
+end
+
+local function gradient(parent, colorSequence, rotation)
+    return new("UIGradient", {
+        Color = colorSequence,
+        Rotation = rotation or 0,
+        Parent = parent,
+    })
+end
+
+local function pad(parent, top, bottom, left, right)
+    return new("UIPadding", {
+        PaddingTop = UDim.new(0, top or 0),
+        PaddingBottom = UDim.new(0, bottom or top or 0),
+        PaddingLeft = UDim.new(0, left or top or 0),
+        PaddingRight = UDim.new(0, right or left or top or 0),
+        Parent = parent,
+    })
+end
+
+local function tween(obj, props, time, style, dir)
+    if not obj or not obj.Parent then return end
+    local info = TweenInfo.new(time or 0.3, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out)
+    local t = TweenService:Create(obj, info, props)
+    t:Play()
+    return t
+end
+
+local function label(props)
+    local defaults = {
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamMedium,
+        TextColor3 = Theme.Text,
+        TextSize = 12,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        RichText = true,
+    }
+    for k, v in pairs(defaults) do
+        if props[k] == nil then props[k] = v end
+    end
+    return new("TextLabel", props)
+end
+
+local function button(props)
+    local defaults = {
+        BackgroundColor3 = Theme.Primary,
+        AutoButtonColor = false,
+        Font = Enum.Font.GothamBold,
+        TextColor3 = Theme.Text,
+        TextSize = 12,
+        BorderSizePixel = 0,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Center,
+    }
+    for k, v in pairs(defaults) do
+        if props[k] == nil then props[k] = v end
+    end
+    return new("TextButton", props)
+end
+
+local function getViewport()
+    local cam = workspace.CurrentCamera
+    if not cam then return Vector2.new(1280, 720) end
+    local vs = cam.ViewportSize
+    if vs.X < 10 or vs.Y < 10 then return Vector2.new(1280, 720) end
+    return vs
+end
+
+local DESIGN_W = 820
+local DESIGN_H = 560
+
+local ScreenGui = new("ScreenGui", {
+    Name = "EnchantedHubLoader",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    IgnoreGuiInset = true,
+    DisplayOrder = 9999,
+    Parent = GUI_PARENT,
+})
+
+local ToastLayer = new("ScreenGui", {
+    Name = "EnchantedHubToasts",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    IgnoreGuiInset = true,
+    DisplayOrder = 10000,
+    Parent = GUI_PARENT,
+})
+
+local NotifContainer = new("Frame", {
+    Name = "NotifContainer",
+    Size = UDim2.new(0, 320, 1, -20),
+    Position = UDim2.new(1, -330, 0, 10),
+    BackgroundTransparency = 1,
+    Parent = ToastLayer,
+})
+
+new("UIListLayout", {
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    Padding = UDim.new(0, 8),
+    HorizontalAlignment = Enum.HorizontalAlignment.Right,
+    VerticalAlignment = Enum.VerticalAlignment.Top,
+    Parent = NotifContainer,
+})
+
+local notifCounter = 0
+local activeNotifs = {}
+local toastColors = {
+    SUCCESS     = Theme.Success,
+    ERROR       = Theme.Error,
+    WARNING     = Color3.fromRGB(255, 184, 0),
+    INFORMATION = Theme.Primary,
+    LOADING     = Theme.Highlight,
+}
+
+local function toast(kind, message)
+    if destroyed then return end
+    notifCounter = notifCounter + 1
+    local accent = toastColors[kind] or Theme.Primary
+    local order = notifCounter
+
+    local card = new("Frame", {
+        Size = UDim2.new(0, 320, 0, 0),
+        Position = UDim2.new(0, 350, 0, 0),
+        BackgroundColor3 = Theme.Card,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        LayoutOrder = -order,
+        Parent = NotifContainer,
+    })
+    corner(card, 8)
+    local st = stroke(card, Theme.BorderSoft, 1, 1)
+
+    local accentBar = new("Frame", {
+        Size = UDim2.new(0, 4, 1, 0),
+        Position = UDim2.new(0, 0, 0, 0),
+        BackgroundColor3 = accent,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Parent = card,
+    })
+
+    local icon = new("ImageLabel", {
+        Size = UDim2.fromOffset(18, 18),
+        Position = UDim2.new(0, 16, 0, 16),
+        BackgroundTransparency = 1,
+        Image = LogoImage,
+        ImageTransparency = 1,
+        ScaleType = Enum.ScaleType.Fit,
+        Parent = card,
+    })
+
+    local titleLbl = label({
+        Size = UDim2.new(1, -50, 0, 14),
+        Position = UDim2.new(0, 42, 0, 12),
+        Text = string.upper(kind),
+        TextColor3 = accent,
+        TextSize = 10,
+        Font = Enum.Font.GothamBold,
+        TextTransparency = 1,
+        Parent = card,
+    })
+
+    local bodyLbl = label({
+        Size = UDim2.new(1, -50, 1, -30),
+        Position = UDim2.new(0, 42, 0, 28),
+        Text = message,
+        TextColor3 = Theme.TextDim,
+        TextSize = 11,
+        TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top,
+        TextTransparency = 1,
+        Parent = card,
+    })
+
+    TweenService:Create(card, TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 320, 0, 64),
+        Position = UDim2.new(0, 0, 0, 0),
+        BackgroundTransparency = 0,
+    }):Play()
+    
+    TweenService:Create(st, TweenInfo.new(0.4), { Transparency = 0.5 }):Play()
+    TweenService:Create(accentBar, TweenInfo.new(0.4), { BackgroundTransparency = 0 }):Play()
+    TweenService:Create(icon, TweenInfo.new(0.4), { ImageTransparency = 0 }):Play()
+    TweenService:Create(titleLbl, TweenInfo.new(0.4), { TextTransparency = 0 }):Play()
+    TweenService:Create(bodyLbl, TweenInfo.new(0.4), { TextTransparency = 0 }):Play()
+
+    local duration = (kind == "LOADING" and 2.5) or (kind == "ERROR" and 4.0) or 3.0
+
+    table.insert(activeNotifs, card)
+    while #activeNotifs > 5 do
+        local old = table.remove(activeNotifs, 1)
+        if old and old.Parent then pcall(function() old:Destroy() end) end
+    end
+
+    task.delay(duration, function()
+        if not card or not card.Parent then return end
+        for i, c in ipairs(activeNotifs) do
+            if c == card then table.remove(activeNotifs, i) break end
+        end
+        TweenService:Create(card, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 320, 0, 0),
+            Position = UDim2.new(0, 350, 0, 0),
+            BackgroundTransparency = 1,
+        }):Play()
+        task.delay(0.35, function()
+            if card and card.Parent then pcall(function() card:Destroy() end) end
+        end)
+    end)
+end
+
+local MainWindow = new("Frame", {
+    Name = "MainWindow",
+    Size = UDim2.fromOffset(DESIGN_W, DESIGN_H),
+    Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+    Visible = true,
+    ClipsDescendants = true,
+    Parent = ScreenGui,
+})
+corner(MainWindow, 16)
+local mainStroke = stroke(MainWindow, Theme.Primary, 1.5, 0.2)
+gradient(MainWindow, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(45, 5, 8)),
+    ColorSequenceKeypoint.new(0.3, Color3.fromRGB(15, 3, 5)),
+    ColorSequenceKeypoint.new(0.7, Color3.fromRGB(8, 5, 6)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 2, 2)),
+}), 135)
+
+task.spawn(function()
+    while not destroyed do
+        task.wait(2)
+        tween(mainStroke, { Transparency = 0.6 }, 1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+        task.wait(2)
+        tween(mainStroke, { Transparency = 0.2 }, 1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+    end
+end)
+
+local mainScale = new("UIScale", { Scale = 0.9, Parent = MainWindow })
+
+local function applyResponsiveScale()
+    if destroyed then return end
+    local vp = getViewport()
+    local scale = math.min(vp.X / (DESIGN_W + 40), vp.Y / (DESIGN_H + 40), 1)
+    if scale < 0.55 then scale = 0.55 end
+    if mainScale then mainScale.Scale = scale end
+end
+
+applyResponsiveScale()
+track(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(applyResponsiveScale))
+
+local TopBar = new("Frame", {
+    Name = "TopBar",
+    Size = UDim2.new(1, 0, 0, 58),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+    ZIndex = 2,
+    Parent = MainWindow,
+})
+corner(TopBar, 16)
+gradient(TopBar, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 8, 10)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 12, 12)),
+}), 90)
+
+local topCover = new("Frame", {
+    Size = UDim2.new(1, 0, 0, 16),
+    Position = UDim2.new(0, 0, 1, -16),
+    BackgroundColor3 = Color3.fromRGB(12, 12, 12),
+    BorderSizePixel = 0,
+    Parent = TopBar,
+})
+
+local topLine = new("Frame", {
+    Size = UDim2.new(1, -32, 0, 1),
+    Position = UDim2.new(0, 16, 1, -1),
+    BackgroundColor3 = Theme.Border,
+    BackgroundTransparency = 0.4,
+    BorderSizePixel = 0,
+    Parent = TopBar,
+})
+
+local topLogoGlow = new("ImageLabel", {
+    Size = UDim2.fromOffset(60, 60),
+    Position = UDim2.new(0, 14, 0.5, -30),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://5028857084",
+    ImageColor3 = Theme.Primary,
+    ImageTransparency = 0.5,
+    ScaleType = Enum.ScaleType.Fit,
+    ZIndex = 1,
+    Parent = TopBar,
+})
+
+local topLogo = new("ImageLabel", {
+    Size = UDim2.fromOffset(36, 36),
+    Position = UDim2.new(0, 24, 0.5, -18),
+    BackgroundTransparency = 1,
+    Image = LogoImage,
+    ScaleType = Enum.ScaleType.Fit,
+    ZIndex = 2,
+    Parent = TopBar,
+})
+
+local topTitle = label({
+    Size = UDim2.new(0, 200, 0, 20),
+    Position = UDim2.new(0, 68, 0, 10),
+    Text = "Enchanted Hub",
+    Font = Enum.Font.GothamBlack,
+    TextSize = 18,
+    ZIndex = 2,
+    Parent = TopBar,
+})
+
+local topSub = label({
+    Size = UDim2.new(0, 260, 0, 14),
+    Position = UDim2.new(0, 68, 0, 30),
+    Text = "Scripts by @iblameaabis",
+    TextColor3 = Theme.TextDim,
+    TextSize = 11,
+    ZIndex = 2,
+    Parent = TopBar,
+})
+
+local executorName = "Unknown"
+pcall(function()
+    if identifyexecutor then
+        executorName = identifyexecutor()
+    elseif syn and syn.identifyexecutor then
+        executorName = syn.identifyexecutor()
+    elseif KRNL_LOADED then
+        executorName = "Krnl"
+    elseif is_sirhurt_closure then
+        executorName = "SirHurt"
+    elseif fluxus then
+        executorName = "Fluxus"
+    else
+        executorName = "Standard"
+    end
+end)
+
+local execLbl = label({
+    Size = UDim2.new(0, 150, 0, 14),
+    Position = UDim2.new(1, -300, 0, 14),
+    Text = "Executor: " .. tostring(executorName),
+    TextColor3 = Theme.TextDim,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Right,
+    ZIndex = 2,
+    Parent = TopBar,
+})
+
+local pingLbl = label({
+    Size = UDim2.new(0, 150, 0, 14),
+    Position = UDim2.new(1, -300, 0, 30),
+    Text = "Ping: --",
+    TextColor3 = Theme.TextDim,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Right,
+    ZIndex = 2,
+    Parent = TopBar,
+})
+
+task.spawn(function()
+    while not destroyed do
+        task.wait(2)
+        local ok, ping = pcall(function()
+            return math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+        end)
+        if ok and ping then
+            if pingLbl and pingLbl.Parent then
+                pingLbl.Text = "Ping: " .. tostring(ping) .. "ms"
+                if ping < 100 then
+                    pingLbl.TextColor3 = Theme.Success
+                elseif ping < 200 then
+                    pingLbl.TextColor3 = Color3.fromRGB(255, 184, 0)
+                else
+                    pingLbl.TextColor3 = Theme.Error
+                end
+            end
+        end
+    end
+end)
+
+local function createWindowControl(posX, isClose)
+    local btn = button({
+        Size = UDim2.fromOffset(32, 32),
+        Position = UDim2.new(1, posX, 0.5, -16),
+        BackgroundColor3 = Theme.Elevated,
+        BackgroundTransparency = 0.4,
+        Text = isClose and "X" or "-",
+        TextColor3 = Theme.TextDim,
+        TextSize = 14,
+        Font = Enum.Font.GothamBold,
+        ZIndex = 3,
+        Parent = TopBar,
+    })
+    corner(btn, 8)
+    
+    track(btn.MouseEnter:Connect(function()
+        tween(btn, { BackgroundColor3 = isClose and Theme.Primary or Theme.Elevated, BackgroundTransparency = 0.1 }, 0.2)
+        tween(btn, { TextColor3 = Theme.Text }, 0.2)
+    end))
+    track(btn.MouseLeave:Connect(function()
+        tween(btn, { BackgroundColor3 = Theme.Elevated, BackgroundTransparency = 0.4 }, 0.2)
+        tween(btn, { TextColor3 = Theme.TextDim }, 0.2)
+    end))
+    
+    return btn
+end
+
+local minBtn = createWindowControl(-84, false)
+local closeBtn = createWindowControl(-46, true)
+
+local Body = new("Frame", {
+    Size = UDim2.new(1, -24, 1, -74),
+    Position = UDim2.new(0, 12, 0, 58),
+    BackgroundTransparency = 1,
+    ZIndex = 2,
+    Parent = MainWindow,
+})
+
+local LeftPanel = new("Frame", {
+    Size = UDim2.new(0, 250, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+    Parent = Body,
+})
+corner(LeftPanel, 12)
+stroke(LeftPanel, Theme.BorderSoft, 1, 0.4)
+gradient(LeftPanel, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 6, 8)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 10)),
+}), 90)
+
+local profileCard = new("Frame", {
+    Size = UDim2.new(1, -20, 0, 110),
+    Position = UDim2.new(0, 10, 0, 10),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+    Parent = LeftPanel,
+})
+corner(profileCard, 10)
+stroke(profileCard, Theme.Border, 1, 0.5)
+gradient(profileCard, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 10, 14)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 8, 10)),
+}), 45)
+
+local avatarGlow = new("ImageLabel", {
+    Size = UDim2.fromOffset(90, 90),
+    Position = UDim2.new(0, 3, 0, 10),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://5028857084",
+    ImageColor3 = Theme.Primary,
+    ImageTransparency = 0.6,
+    ScaleType = Enum.ScaleType.Fit,
+    ZIndex = 0,
+    Parent = profileCard,
+})
+
+local avatarFrame = new("Frame", {
+    Size = UDim2.fromOffset(70, 70),
+    Position = UDim2.new(0, 14, 0, 20),
+    BackgroundColor3 = Theme.Bg,
+    BorderSizePixel = 0,
+    ZIndex = 1,
+    Parent = profileCard,
+})
+corner(avatarFrame, 35)
+stroke(avatarFrame, Theme.Primary, 2.5, 0.05)
+
+local avatarImage = new("ImageLabel", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150",
+    ScaleType = Enum.ScaleType.Fit,
+    ZIndex = 2,
+    Parent = avatarFrame,
+})
+corner(avatarImage, 35)
+
+local displayNameLbl = label({
+    Size = UDim2.new(1, -100, 0, 20),
+    Position = UDim2.new(0, 96, 0, 22),
+    Text = LocalPlayer.DisplayName,
+    Font = Enum.Font.GothamBold,
+    TextSize = 15,
+    TextTruncate = Enum.TextTruncate.AtEnd,
+    ZIndex = 2,
+    Parent = profileCard,
+})
+
+local usernameLbl = label({
+    Size = UDim2.new(1, -100, 0, 14),
+    Position = UDim2.new(0, 96, 0, 44),
+    Text = "@" .. LocalPlayer.Name,
+    TextColor3 = Theme.TextDim,
+    TextSize = 12,
+    TextTruncate = Enum.TextTruncate.AtEnd,
+    ZIndex = 2,
+    Parent = profileCard,
+})
+
+local badgeFrame = new("Frame", {
+    Size = UDim2.new(0, 90, 0, 20),
+    Position = UDim2.new(0, 96, 0, 66),
+    BackgroundColor3 = Theme.Elevated,
+    BorderSizePixel = 0,
+    ZIndex = 2,
+    Parent = profileCard,
+})
+corner(badgeFrame, 10)
+stroke(badgeFrame, Theme.Primary, 1, 0.3)
+label({
+    Size = UDim2.fromScale(1, 1),
+    Text = "FREE VERSION",
+    Font = Enum.Font.GothamBold,
+    TextSize = 9,
+    TextColor3 = Theme.Text,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    ZIndex = 2,
+    Parent = badgeFrame,
+})
+
+local sessionHeader = label({
+    Size = UDim2.new(1, -20, 0, 14),
+    Position = UDim2.new(0, 10, 0, 130),
+    Text = "SESSION DETAILS",
+    TextColor3 = Theme.TextDim,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    Parent = LeftPanel,
+})
+
+local sessionCard = new("Frame", {
+    Size = UDim2.new(1, -20, 0, 150),
+    Position = UDim2.new(0, 10, 0, 148),
+    BackgroundColor3 = Theme.Card,
+    BorderSizePixel = 0,
+    Parent = LeftPanel,
+})
+corner(sessionCard, 10)
+stroke(sessionCard, Theme.BorderSoft, 1, 0.5)
+
+label({
+    Size = UDim2.new(1, -20, 0, 12),
+    Position = UDim2.new(0, 12, 0, 12),
+    Text = "Currently Playing",
+    TextColor3 = Theme.TextDim,
+    TextSize = 10,
+    Parent = sessionCard,
+})
+
+local gameNameLbl = label({
+    Size = UDim2.new(1, -20, 0, 20),
+    Position = UDim2.new(0, 12, 0, 28),
+    Text = "Detecting...",
+    Font = Enum.Font.GothamBold,
+    TextSize = 14,
+    TextTruncate = Enum.TextTruncate.AtEnd,
+    Parent = sessionCard,
+})
+
+local placeIdLbl = label({
+    Size = UDim2.new(1, -20, 0, 12),
+    Position = UDim2.new(0, 12, 0, 54),
+    Text = "Place ID: —",
+    TextColor3 = Theme.TextDim,
+    TextSize = 11,
+    Parent = sessionCard,
+})
+
+local jobIdLbl = label({
+    Size = UDim2.new(1, -20, 0, 12),
+    Position = UDim2.new(0, 12, 0, 70),
+    Text = "Job ID: —",
+    TextColor3 = Theme.TextFaint,
+    TextSize = 10,
+    TextTruncate = Enum.TextTruncate.AtEnd,
+    Parent = sessionCard,
+})
+
+local supportBadge = new("Frame", {
+    Size = UDim2.new(1, -24, 0, 34),
+    Position = UDim2.new(0, 12, 1, -46),
+    BackgroundColor3 = Theme.Elevated,
+    BackgroundTransparency = 0.4,
+    BorderSizePixel = 0,
+    Parent = sessionCard,
+})
+corner(supportBadge, 8)
+local supportStroke = stroke(supportBadge, Theme.TextFaint, 1, 0.4)
+
+local supportDot = new("Frame", {
+    Size = UDim2.fromOffset(8, 8),
+    Position = UDim2.new(0, 12, 0.5, -4),
+    BackgroundColor3 = Theme.TextFaint,
+    BorderSizePixel = 0,
+    Parent = supportBadge,
+})
+corner(supportDot, 4)
+
+local supportLbl = label({
+    Size = UDim2.new(1, -36, 1, 0),
+    Position = UDim2.new(0, 28, 0, 0),
+    Text = "CHECKING...",
+    TextColor3 = Theme.TextDim,
+    Font = Enum.Font.GothamBold,
+    TextSize = 11,
+    Parent = supportBadge,
+})
+
+local quoteBg = new("Frame", {
+    Size = UDim2.new(1, -20, 0, 80),
+    Position = UDim2.new(0, 10, 0, 308),
+    BackgroundColor3 = Theme.Card,
+    BackgroundTransparency = 0.3,
+    BorderSizePixel = 0,
+    Parent = LeftPanel,
+})
+corner(quoteBg, 10)
+stroke(quoteBg, Theme.BorderSoft, 1, 0.5)
+gradient(quoteBg, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(25, 8, 10)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 15, 15)),
+}), 135)
+
+local quoteLine = new("Frame", {
+    Size = UDim2.new(0, 3, 1, -16),
+    Position = UDim2.new(0, 8, 0, 8),
+    BackgroundColor3 = Theme.Primary,
+    BorderSizePixel = 0,
+    Parent = quoteBg,
+})
+corner(quoteLine, 2)
+
+local quoteLbl = label({
+    Size = UDim2.new(1, -28, 1, 0),
+    Position = UDim2.new(0, 20, 0, 0),
+    Text = "No matter how much we fall, we rise back stronger than ever.",
+    TextColor3 = Theme.TextDim,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 11,
+    TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Center,
+    Parent = quoteBg,
+})
+
+local footerLeft = label({
+    Size = UDim2.new(1, -20, 0, 14),
+    Position = UDim2.new(0, 10, 1, -24),
+    Text = "Enchanted Hub • v3.0.0",
+    TextColor3 = Theme.TextFaint,
+    TextSize = 9,
+    Parent = LeftPanel,
+})
+
+local RightPanel = new("Frame", {
+    Size = UDim2.new(1, -262, 1, 0),
+    Position = UDim2.new(0, 262, 0, 0),
+    BackgroundTransparency = 1,
+    Parent = Body,
+})
+
+local searchWrap = new("Frame", {
+    Size = UDim2.new(1, -20, 0, 40),
+    Position = UDim2.new(0, 10, 0, 6),
+    BackgroundColor3 = Theme.Card,
+    BorderSizePixel = 0,
+    Parent = RightPanel,
+})
+corner(searchWrap, 10)
+local searchStroke = stroke(searchWrap, Theme.Border, 1, 0.5)
+
+local searchIcon = new("ImageLabel", {
+    Size = UDim2.fromOffset(18, 18),
+    Position = UDim2.new(0, 14, 0.5, -9),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://6031090990",
+    ImageColor3 = Theme.TextDim,
+    ScaleType = Enum.ScaleType.Fit,
+    Parent = searchWrap,
+})
+
+local searchBox = new("TextBox", {
+    Size = UDim2.new(1, -56, 1, 0),
+    Position = UDim2.new(0, 42, 0, 0),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 13,
+    TextColor3 = Theme.Text,
+    PlaceholderText = "Search for scripts...",
+    PlaceholderColor3 = Theme.TextFaint,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Center,
+    Text = "",
+    ClearTextOnFocus = false,
+    Parent = searchWrap,
+})
+
+local searchClear = button({
+    Size = UDim2.fromOffset(26, 26),
+    Position = UDim2.new(1, -36, 0.5, -13),
+    BackgroundColor3 = Theme.Elevated,
+    Text = "X",
+    TextColor3 = Theme.TextDim,
+    TextSize = 12,
+    Font = Enum.Font.GothamBold,
+    Visible = false,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    TextYAlignment = Enum.TextYAlignment.Center,
+    Parent = searchWrap,
+})
+corner(searchClear, 7)
+
+local tabBar = new("Frame", {
+    Size = UDim2.new(1, -20, 0, 30),
+    Position = UDim2.new(0, 10, 0, 54),
+    BackgroundTransparency = 1,
+    Parent = RightPanel,
+})
+
+local tabIndicator = new("Frame", {
+    Size = UDim2.new(0, 0, 0, 2),
+    Position = UDim2.new(0, 0, 1, -2),
+    BackgroundColor3 = Theme.Primary,
+    BorderSizePixel = 0,
+    ZIndex = 2,
+    Parent = tabBar,
+})
+corner(tabIndicator, 1)
+
+new("UIListLayout", {
+    FillDirection = Enum.FillDirection.Horizontal,
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    VerticalAlignment = Enum.VerticalAlignment.Center,
+    Parent = tabBar,
+})
+
+local tabState = { active = "All Scripts" }
+local tabButtons = {}
+
+local function makeTab(name, order)
+    local btn = button({
+        Size = UDim2.new(0, 100, 0, 30),
+        BackgroundColor3 = Theme.Card,
+        BackgroundTransparency = 1,
+        Text = name,
+        TextColor3 = Theme.TextDim,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        LayoutOrder = order,
+        Parent = tabBar,
+    })
+    
+    tabButtons[name] = { btn = btn }
+
+    local function updateIndicator()
+        local targetX = btn.Position.X.Offset + btn.AbsolutePosition.X - tabBar.AbsolutePosition.X
+        local targetW = btn.AbsoluteSize.X
+        tween(tabIndicator, { Position = UDim2.new(0, targetX, 1, -2), Size = UDim2.new(0, targetW, 0, 2) }, 0.3, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    end
+
+    track(btn.MouseButton1Click:Connect(function()
+        tabState.active = name
+        for n, ref in pairs(tabButtons) do
+            if n == name then
+                tween(ref.btn, { TextColor3 = Theme.Text }, 0.22)
+            else
+                tween(ref.btn, { TextColor3 = Theme.TextDim }, 0.22)
+            end
+        end
+        updateIndicator()
+        if _G_EnchantedRefresh then _G_EnchantedRefresh() end
+    end))
+    
+    if name == "All Scripts" then
+        task.delay(0.1, function()
+            if not destroyed then
+                tween(btn, { TextColor3 = Theme.Text }, 0.22)
+                updateIndicator()
+            end
+        end)
+    end
+    return btn
+end
+
+makeTab("All Scripts", 1)
+makeTab("Favorites", 2)
+makeTab("Recent", 3)
+
+local countLbl = label({
+    Size = UDim2.new(0, 220, 0, 14),
+    Position = UDim2.new(1, -230, 0, 62),
+    Text = "",
+    TextColor3 = Theme.TextDim,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Right,
+    Parent = RightPanel,
+})
+
+local listBg = new("Frame", {
+    Size = UDim2.new(1, -20, 1, -98),
+    Position = UDim2.new(0, 10, 0, 90),
+    BackgroundColor3 = Theme.Bg2,
+    BorderSizePixel = 0,
+    Parent = RightPanel,
+})
+corner(listBg, 10)
+stroke(listBg, Theme.BorderSoft, 1, 0.4)
+
+local scroller = new("ScrollingFrame", {
+    Size = UDim2.new(1, -16, 1, -16),
+    Position = UDim2.new(0, 8, 0, 8),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 4,
+    ScrollBarImageColor3 = Theme.Primary,
+    ScrollBarImageTransparency = 0.4,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollingDirection = Enum.ScrollingDirection.Y,
+    ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+    ClipsDescendants = true,
+    Parent = listBg,
+})
+local listLayout = new("UIListLayout", {
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    Padding = UDim.new(0, 8),
+    Parent = scroller,
+})
+pad(scroller, 0, 8, 0, 4)
+
+local emptyState = new("Frame", {
+    Size = UDim2.new(1, -16, 1, -16),
+    Position = UDim2.new(0, 8, 0, 8),
+    BackgroundTransparency = 1,
+    Visible = false,
+    Parent = listBg,
+})
+
+label({
+    Size = UDim2.fromOffset(60, 60),
+    Position = UDim2.new(0.5, -30, 0.4, -50),
+    Text = "X",
+    TextColor3 = Theme.TextFaint,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 32,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    TextYAlignment = Enum.TextYAlignment.Center,
+    Parent = emptyState,
+})
+
+label({
+    Size = UDim2.new(1, 0, 0, 20),
+    Position = UDim2.new(0, 0, 0.4, 14),
+    Text = "No scripts found",
+    TextColor3 = Theme.TextDim,
+    Font = Enum.Font.GothamBold,
+    TextSize = 14,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    Parent = emptyState,
+})
+
+label({
+    Size = UDim2.new(1, 0, 0, 14),
+    Position = UDim2.new(0, 0, 0.4, 36),
+    Text = "Try a different search query",
+    TextColor3 = Theme.TextFaint,
+    TextSize = 11,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    Parent = emptyState,
+})
+
+local footerRight = label({
+    Size = UDim2.new(1, -20, 0, 14),
+    Position = UDim2.new(0, 10, 1, -24),
+    Text = "Enchanted Hub | Developed by iblameaabis",
+    TextColor3 = Theme.TextFaint,
+    TextSize = 9,
+    TextXAlignment = Enum.TextXAlignment.Right,
+    Parent = RightPanel,
+})
+
+local function normalizeName(s)
+    if not s then return "" end
+    local n = string.lower(s)
+    n = string.gsub(n, "^%s*%b[]%s*", "")
+    n = string.gsub(n, "[^%w%s]", "")
+    n = string.gsub(n, "%s+", " ")
+    n = string.gsub(n, "^%s+", "")
+    n = string.gsub(n, "%s+$", "")
+    return n
+end
+
+local nameToEntry = {}
+for _, e in ipairs(Config.Scripts) do
+    nameToEntry[normalizeName(e.Name)] = e
+end
+
+local currentSession = {
+    Name = "Detecting...",
+    PlaceId = game.PlaceId,
+    JobId = game.JobId or "",
+    Status = "CHECKING",
+    Entry = nil,
+}
+
+local function applySessionUI()
+    if destroyed then return end
+    gameNameLbl.Text = currentSession.Name
+    placeIdLbl.Text = "Place ID: " .. tostring(currentSession.PlaceId)
+    if currentSession.JobId and #currentSession.JobId > 0 then
+        local job = currentSession.JobId
+        if #job > 18 then job = string.sub(job, 1, 18) .. "..." end
+        jobIdLbl.Text = "Job ID: " .. job
+    else
+        jobIdLbl.Text = "Job ID: N/A"
+    end
+
+    local statusMap = {
+        YES      = { text = "SUPPORTED GAME", color = Theme.Success, dot = Theme.Success },
+        NO       = { text = "GAME NOT SUPPORTED", color = Theme.Error, dot = Theme.Error },
+        UNKNOWN  = { text = "GAME UNIDENTIFIED", color = Theme.TextDim, dot = Theme.TextFaint },
+        CHECKING = { text = "CHECKING GAME...", color = Theme.TextDim, dot = Theme.Highlight },
+    }
+    local cfg = statusMap[currentSession.Status] or statusMap.CHECKING
+    supportLbl.Text = cfg.text
+    supportLbl.TextColor3 = cfg.color
+    supportDot.BackgroundColor3 = cfg.dot
+    supportStroke.Color = cfg.color
+    supportStroke.Transparency = 0.5
+end
+
+local function resolveName(rawName)
+    if not rawName or #rawName == 0 then return nil end
+    local key = normalizeName(rawName)
+    return nameToEntry[key], rawName
+end
+
+local function applyResolution(rawName)
+    if not rawName or #rawName == 0 then
+        currentSession.Name = "Unknown"
+        currentSession.Status = "UNKNOWN"
+        currentSession.Entry = nil
+        applySessionUI()
+        return
+    end
+    currentSession.Name = rawName
+    local entry = resolveName(rawName)
+    if entry then
+        currentSession.Status = "YES"
+        currentSession.Entry = entry
+        currentSession.Name = entry.Name
+    else
+        currentSession.Status = "NO"
+        currentSession.Entry = nil
+    end
+    applySessionUI()
+end
+
+local function identifyGame()
+    local placeId = game.PlaceId
+    local jobId = game.JobId or ""
+
+    currentSession.PlaceId = placeId
+    currentSession.JobId = jobId
+
+    if placeId == 0 or placeId == nil then
+        local gn = game.Name
+        if gn and #gn > 2 and gn ~= "Place" and gn ~= "Baseplate" then
+            applyResolution(gn)
+        else
+            applyResolution(nil)
+        end
+        return
+    end
+
+    local resolvedName = nil
+
+    for _ = 1, 3 do
+        local ok, info = pcall(function()
+            return MarketplaceService:GetProductInfo(placeId, Enum.InfoType.Game)
+        end)
+        if ok and info and info.Name and #info.Name > 0 then
+            resolvedName = info.Name
+            break
+        end
+        task.wait(0.25)
+    end
+
+    if not resolvedName then
+        local universeBody = httpGet("https://apis.roblox.com/universes/v1/places/" .. tostring(placeId) .. "/universe")
+        if universeBody and #universeBody > 0 then
+            local ok1, decoded1 = pcall(function() return HttpService:JSONDecode(universeBody) end)
+            if ok1 and decoded1 and decoded1.universeId then
+                local gameBody = httpGet("https://games.roblox.com/v1/games?universeIds=" .. tostring(decoded1.universeId))
+                if gameBody and #gameBody > 0 then
+                    local ok2, decoded2 = pcall(function() return HttpService:JSONDecode(gameBody) end)
+                    if ok2 and decoded2 and decoded2.data and decoded2.data[1] and decoded2.data[1].name then
+                        resolvedName = decoded2.data[1].name
+                    end
+                end
+            end
+        end
+    end
+
+    if not resolvedName then
+        local gn = game.Name
+        if gn and #gn > 2 and gn ~= "Place" and gn ~= "Baseplate" then
+            resolvedName = gn
+        end
+    end
+
+    if not resolvedName then
+        applyResolution(nil)
+        return
+    end
+
+    local rawNameLower = string.lower(resolvedName)
+    local cleanRaw = string.gsub(rawNameLower, "[^%w%s]", "")
+    
+    local foundEntry = nil
+    for _, e in ipairs(Config.Scripts) do
+        local entryLower = string.lower(e.Name)
+        local cleanEntry = string.gsub(entryLower, "[^%w%s]", "")
+        if cleanRaw == cleanEntry then
+            foundEntry = e
+            break
+        end
+    end
+
+    if not foundEntry then
+        for _, e in ipairs(Config.Scripts) do
+            local entryLower = string.lower(e.Name)
+            local cleanEntry = string.gsub(entryLower, "[^%w%s]", "")
+            if string.find(cleanRaw, cleanEntry, 1, true) or string.find(cleanEntry, cleanRaw, 1, true) then
+                foundEntry = e
+                break
+            end
+        end
+    end
+
+    if foundEntry then
+        currentSession.Name = foundEntry.Name
+        currentSession.Status = "YES"
+        currentSession.Entry = foundEntry
+    else
+        currentSession.Name = resolvedName
+        currentSession.Status = "NO"
+        currentSession.Entry = nil
+    end
+    applySessionUI()
+end
+
+applySessionUI()
+task.spawn(identifyGame)
+
+local favorites = {}
+local recentGames = {}
+local favoriteFile = "enchanted_favorites.json"
+local recentFile = "enchanted_recent.json"
+local hasFileIO = (writefile ~= nil and readfile ~= nil and isfile ~= nil)
+
+local function loadJsonFile(path)
+    if not hasFileIO then return nil end
+    local ok1, exists = pcall(isfile, path)
+    if not ok1 or not exists then return nil end
+    local ok2, content = pcall(readfile, path)
+    if not ok2 or not content then return nil end
+    local ok3, decoded = pcall(function() return HttpService:JSONDecode(content) end)
+    if ok3 then return decoded end
+    return nil
+end
+
+local function saveJsonFile(path, data)
+    if not hasFileIO then return end
+    local ok1, encoded = pcall(function() return HttpService:JSONEncode(data) end)
+    if not ok1 then return end
+    pcall(writefile, path, encoded)
+end
+
+local savedFav = loadJsonFile(favoriteFile)
+if type(savedFav) == "table" then
+    for _, n in ipairs(savedFav) do favorites[n] = true end
+end
+
+local savedRecent = loadJsonFile(recentFile)
+if type(savedRecent) == "table" then
+    for _, n in ipairs(savedRecent) do
+        table.insert(recentGames, n)
+    end
+end
+
+local function pushRecent(name)
+    for i = #recentGames, 1, -1 do
+        if recentGames[i] == name then
+            table.remove(recentGames, i)
+        end
+    end
+    table.insert(recentGames, 1, name)
+    while #recentGames > 12 do
+        table.remove(recentGames)
+    end
+    saveJsonFile(recentFile, recentGames)
+end
+
+local function toggleFavorite(name)
+    if favorites[name] then
+        favorites[name] = nil
+    else
+        favorites[name] = true
+    end
+    local arr = {}
+    for k, _ in pairs(favorites) do table.insert(arr, k) end
+    saveJsonFile(favoriteFile, arr)
+end
+
+local function escapeHtml(s)
+    s = string.gsub(s, "&", "&amp;")
+    s = string.gsub(s, "<", "&lt;")
+    s = string.gsub(s, ">", "&gt;")
+    return s
+end
+
+local function highlightMatch(text, query)
+    if not query or query == "" then return escapeHtml(text) end
+    local lower = string.lower(text)
+    local q = string.lower(query)
+    local s, e = string.find(lower, q, 1, true)
+    if not s then return escapeHtml(text) end
+    local before = escapeHtml(string.sub(text, 1, s - 1))
+    local match = escapeHtml(string.sub(text, s, e))
+    local after = escapeHtml(string.sub(text, e + 1))
+    return before .. '<font color="#FF3030">' .. match .. "</font>" .. after
+end
+
+local cardRefs = {}
+local currentQuery = ""
+local loadingInProgress = false
+local closing = false
+
+local function createCard(entry, order)
+    local card = new("Frame", {
+        Size = UDim2.new(1, -8, 0, 58),
+        BackgroundColor3 = Theme.Card,
+        BorderSizePixel = 0,
+        LayoutOrder = order,
+        ClipsDescendants = true,
+        Parent = scroller,
+    })
+    corner(card, 8)
+    local st = stroke(card, Theme.BorderSoft, 1, 0.5)
+    gradient(card, ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 10, 12)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 15, 15)),
+    }), 45)
+
+    local accent = new("Frame", {
+        Size = UDim2.new(0, 3, 0, 26),
+        Position = UDim2.new(0, 8, 0.5, -13),
+        BackgroundColor3 = Theme.Primary,
+        BackgroundTransparency = 0.2,
+        BorderSizePixel = 0,
+        Parent = card,
+    })
+    corner(accent, 2)
+
+    local nameLbl = label({
+        Size = UDim2.new(1, -190, 0, 18),
+        Position = UDim2.new(0, 20, 0, 10),
+        Text = entry.Name,
+        Font = Enum.Font.GothamBold,
+        TextSize = 13,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+        Parent = card,
+    })
+
+    local statusLbl = label({
+        Size = UDim2.new(1, -190, 0, 12),
+        Position = UDim2.new(0, 20, 0, 32),
+        Text = "SUPPORTED",
+        TextColor3 = Theme.Success,
+        TextSize = 10,
+        Font = Enum.Font.GothamMedium,
+        Parent = card,
+    })
+
+    local starBtn = new("TextButton", {
+        Size = UDim2.fromOffset(32, 32),
+        Position = UDim2.new(1, -130, 0.5, -16),
+        BackgroundColor3 = Theme.Elevated,
+        BackgroundTransparency = 0.4,
+        Text = favorites[entry.Name] and "★" or "☆",
+        TextColor3 = favorites[entry.Name] and Color3.fromRGB(255, 200, 0) or Theme.TextFaint,
+        Font = Enum.Font.GothamBold,
+        TextSize = 16,
+        AutoButtonColor = false,
+        BorderSizePixel = 0,
+        Parent = card,
+    })
+    corner(starBtn, 8)
+
+    track(starBtn.MouseEnter:Connect(function()
+        tween(starBtn, { BackgroundTransparency = 0 }, 0.18)
+    end))
+    track(starBtn.MouseLeave:Connect(function()
+        tween(starBtn, { BackgroundTransparency = 0.4 }, 0.18)
+    end))
+    track(starBtn.MouseButton1Click:Connect(function()
+        toggleFavorite(entry.Name)
+        local fav = favorites[entry.Name]
+        starBtn.Text = fav and "★" or "☆"
+        starBtn.TextColor3 = fav and Color3.fromRGB(255, 200, 0) or Theme.TextFaint
+        if _G_EnchantedRefresh then _G_EnchantedRefresh() end
+    end))
+
+    local loadBtn = button({
+        Size = UDim2.fromOffset(90, 32),
+        Position = UDim2.new(1, -94, 0.5, -16),
+        BackgroundColor3 = Theme.Elevated,
+        Text = "EXECUTE",
+        TextColor3 = Theme.Primary,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        Parent = card,
+    })
+    corner(loadBtn, 8)
+    local loadSt = stroke(loadBtn, Theme.Primary, 1, 0.3)
+
+    track(loadBtn.MouseEnter:Connect(function()
+        tween(loadBtn, { BackgroundColor3 = Theme.Primary }, 0.2)
+        tween(loadBtn, { TextColor3 = Theme.Text }, 0.2)
+        tween(loadSt, { Transparency = 0.1 }, 0.2)
+        tween(card, { BackgroundColor3 = Theme.Elevated }, 0.2)
+        tween(st, { Color = Theme.Primary, Transparency = 0.2 }, 0.2)
+    end))
+    track(loadBtn.MouseLeave:Connect(function()
+        tween(loadBtn, { BackgroundColor3 = Theme.Elevated }, 0.2)
+        tween(loadBtn, { TextColor3 = Theme.Primary }, 0.2)
+        tween(loadSt, { Transparency = 0.3 }, 0.2)
+        tween(card, { BackgroundColor3 = Theme.Card }, 0.2)
+        tween(st, { Color = Theme.BorderSoft, Transparency = 0.5 }, 0.2)
+    end))
+
+    track(loadBtn.MouseButton1Click:Connect(function()
+        if loadingInProgress then return end
+        loadBtn.Text = "LOADING..."
+        task.delay(0.2, function()
+            if loadBtn and loadBtn.Parent then loadBtn.Text = "EXECUTE" end
+        end)
+        local func = _G_EnchantedLoad
+        if func then func(entry) end
+    end))
+
+    cardRefs[entry.Name] = {
+        card = card,
+        nameLbl = nameLbl,
+        statusLbl = statusLbl,
+        st = st,
+        starBtn = starBtn,
+        accent = accent,
+    }
+end
+
+local function refreshVisibility()
+    if destroyed then return end
+    local q = currentQuery
+    local qLower = string.lower(q)
+    local activeTab = tabState.active
+
+    local anyVisible = false
+    local visibleCount = 0
+    local totalCount = #Config.Scripts
+
+    for _, entry in ipairs(Config.Scripts) do
+        local ref = cardRefs[entry.Name]
+        if ref then
+            local matchesSearch = true
+            if q ~= "" then
+                matchesSearch = string.find(string.lower(entry.Name), qLower, 1, true) ~= nil
+            end
+            local matchesTab = true
+            if activeTab == "Favorites" then
+                matchesTab = favorites[entry.Name] == true
+            elseif activeTab == "Recent" then
+                matchesTab = false
+                for _, n in ipairs(recentGames) do
+                    if n == entry.Name then matchesTab = true break end
+                end
+            end
+            local visible = matchesSearch and matchesTab
+            ref.card.Visible = visible
+            if visible then
+                visibleCount = visibleCount + 1
+                anyVisible = true
+                if q ~= "" then
+                    ref.nameLbl.Text = highlightMatch(entry.Name, q)
+                else
+                    ref.nameLbl.Text = entry.Name
+                end
+            end
+        end
+    end
+
+    emptyState.Visible = not anyVisible
+    scroller.Visible = anyVisible
+
+    if q ~= "" or activeTab ~= "All Scripts" then
+        countLbl.Text = string.format("%d of %d scripts", visibleCount, totalCount)
+    else
+        countLbl.Text = string.format("%d scripts available", totalCount)
+    end
+
+    task.defer(function()
+        if destroyed then return end
+        local absY = listLayout.AbsoluteContentSize.Y
+        scroller.CanvasSize = UDim2.new(0, 0, 0, absY + 20)
+    end)
+end
+
+_G_EnchantedRefresh = refreshVisibility
+
+track(searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    currentQuery = searchBox.Text
+    searchClear.Visible = currentQuery ~= ""
+    refreshVisibility()
+end))
+
+track(searchClear.MouseButton1Click:Connect(function()
+    searchBox.Text = ""
+    currentQuery = ""
+    searchClear.Visible = false
+    refreshVisibility()
+end))
+
+track(searchBox.Focused:Connect(function()
+    tween(searchStroke, { Transparency = 0.1, Color = Theme.Primary }, 0.22)
+end))
+track(searchBox.FocusLost:Connect(function()
+    tween(searchStroke, { Transparency = 0.5, Color = Theme.Border }, 0.22)
+end))
+
+for _, entry in ipairs(Config.Scripts) do
+    createCard(entry, 0)
+end
+
+for _, ref in pairs(cardRefs) do
+    ref.card.BackgroundTransparency = 1
+end
+task.delay(0.1, function()
+    if destroyed then return end
+    for i, ref in pairs(cardRefs) do
+        TweenService:Create(ref.card, TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+            BackgroundTransparency = 0,
+        }):Play()
+    end
+end)
+
+task.spawn(refreshVisibility)
+
+local function findCanonicalEntry(entry)
+    if not entry or not entry.Name then return nil end
+    for _, e in ipairs(Config.Scripts) do
+        if e.Name == entry.Name and e.Url == entry.Url then
+            return e
+        end
+    end
+    return nil
+end
+
+_G_EnchantedLoad = function(entry)
+    if loadingInProgress or closing then
+        toast("WARNING", "A script is already executing.")
+        return
+    end
+
+    local canonical = findCanonicalEntry(entry)
+    if not canonical then
+        toast("ERROR", "Script validation failed.")
+        return
+    end
+
+    if type(compile) ~= "function" then
+        toast("ERROR", "Executor does not support loadstring.")
+        return
+    end
+
+    loadingInProgress = true
+    pushRecent(canonical.Name)
+    toast("LOADING", "Fetching " .. canonical.Name .. "...")
+
+    task.spawn(function()
+        local content = httpGet(canonical.Url)
+        if not content or #content < 4 then
+            loadingInProgress = false
+            toast("ERROR", "Failed to download script.")
+            return
+        end
+
+        local low = string.lower(content)
+        if string.find(low, "<!doctype", 1, true) or string.find(low, "<html", 1, true) then
+            loadingInProgress = false
+            toast("ERROR", "Invalid response from host.")
+            return
+        end
+
+        local fn, err = compile(content, "Enchanted_" .. canonical.Name)
+        if not fn then
+            loadingInProgress = false
+            toast("ERROR", "Compilation failed: " .. tostring(err))
+            return
+        end
+
+        toast("SUCCESS", "Executed successfully!")
+
+        task.wait(0.3)
+
+        if not closing then
+            closing = true
+            if mainScale then
+                TweenService:Create(mainScale, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Scale = 0.8 }):Play()
+            end
+            TweenService:Create(MainWindow, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
+
+            task.wait(0.35)
+
+            for _, c in ipairs(connections) do
+                pcall(function() c:Disconnect() end)
+            end
+            connections = {}
+            if MainWindow and MainWindow.Parent then
+                MainWindow:Destroy()
+            end
+            if ScreenGui and ScreenGui.Parent then
+                ScreenGui:Destroy()
+            end
+            destroyed = true
+        end
+
+        task.spawn(function()
+            pcall(fn)
+        end)
+    end)
+end
+
+local MinimizedIcon = new("ImageButton", {
+    Name = "MinimizedIcon",
+    Size = UDim2.fromOffset(60, 60),
+    Position = UDim2.new(0, 24, 0, 24),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BorderSizePixel = 0,
+    Image = LogoImage,
+    ScaleType = Enum.ScaleType.Fit,
+    Visible = false,
+    AutoButtonColor = false,
+    Parent = ScreenGui,
+})
+corner(MinimizedIcon, 30)
+stroke(MinimizedIcon, Theme.Primary, 1.5, 0.2)
+gradient(MinimizedIcon, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 10, 12)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 15, 15)),
+}), 45)
+local minIconScale = new("UIScale", { Scale = 1, Parent = MinimizedIcon })
+
+track(MinimizedIcon.MouseEnter:Connect(function()
+    TweenService:Create(minIconScale, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1.1 }):Play()
+end))
+track(MinimizedIcon.MouseLeave:Connect(function()
+    TweenService:Create(minIconScale, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end))
+
+local minimized = false
+
+local function setMinimized(state)
+    if closing or destroyed then return end
+    if state then
+        if mainScale then
+            TweenService:Create(mainScale, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Scale = 0.85 }):Play()
+        end
+        TweenService:Create(MainWindow, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
+        task.wait(0.26)
+        if destroyed then return end
+        MainWindow.Visible = false
+        MainWindow.BackgroundTransparency = 0
+        applyResponsiveScale()
+        MinimizedIcon.Visible = true
+        minIconScale.Scale = 0.7
+        TweenService:Create(minIconScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+        minimized = true
+    else
+        MinimizedIcon.Visible = false
+        MainWindow.Visible = true
+        applyResponsiveScale()
+        if mainScale then mainScale.Scale = 0.85 end
+        TweenService:Create(mainScale, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = math.min(getViewport().X / (DESIGN_W + 40), getViewport().Y / (DESIGN_H + 40), 1) }):Play()
+        minimized = false
+    end
+end
+
+local function closeUI()
+    if closing or destroyed then return end
+    closing = true
+    if mainScale then
+        TweenService:Create(mainScale, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Scale = 0.8 }):Play()
+    end
+    TweenService:Create(MainWindow, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
+    task.wait(0.28)
+    for _, c in ipairs(connections) do
+        pcall(function() c:Disconnect() end)
+    end
+    connections = {}
+    destroyed = true
+    if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end
+    if ToastLayer and ToastLayer.Parent then ToastLayer:Destroy() end
+end
+
+track(minBtn.MouseButton1Click:Connect(function()
+    setMinimized(true)
+end))
+
+track(MinimizedIcon.MouseButton1Click:Connect(function()
+    setMinimized(false)
+end))
+
+track(closeBtn.MouseButton1Click:Connect(function()
+    closeUI()
+end))
+
+track(UIS.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.LeftControl then
+        if closing or destroyed then return end
+        if minimized then
+            setMinimized(false)
+        else
+            setMinimized(true)
+        end
+    end
+end))
+
+local function makeDraggable(frame, handle)
+    local dragging = false
+    local dragStart, startOffset
+
+    track(handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                local guiObjs = UIS:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y)
+                for _, obj in ipairs(guiObjs) do
+                    if obj:IsA("TextButton") or obj:IsA("ImageButton") then
+                        return
+                    end
+                end
+            end
+            dragging = true
+            dragStart = input.Position
+            startOffset = Vector2.new(frame.Position.X.Offset, frame.Position.Y.Offset)
+        end
+    end))
+
+    track(UIS.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            local delta = input.Position - dragStart
+            frame.Position = UDim2.new(0.5, startOffset.X + delta.X, 0.5, startOffset.Y + delta.Y)
+        end
+    end))
+
+    track(UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end))
+end
+
+makeDraggable(MainWindow, TopBar)
+makeDraggable(MinimizedIcon, MinimizedIcon)
+
+task.delay(0.1, function()
+    if closing or destroyed then return end
+    
+    applyResponsiveScale()
+    local vs = getViewport()
+    local targetScale = math.min(vs.X / (DESIGN_W + 40), vs.Y / (DESIGN_H + 40), 1)
+    if targetScale < 0.55 then targetScale = 0.55 end
+    mainScale.Scale = 0.8
+    TweenService:Create(mainScale, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = targetScale }):Play()
+
+    toast("INFORMATION", "Welcome back, " .. LocalPlayer.DisplayName .. "!")
+    toast("SUCCESS", "Enchanted Hub Free Loader loaded.")
+end)
 end
 
 local savedKey = GetSavedKey()
