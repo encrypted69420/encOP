@@ -1,0 +1,1567 @@
+local function CheckSpy()
+    local isSpy = false
+    
+    if rawget(getgenv(), "ReGui") then isSpy = true end
+    if rawget(getgenv(), "Hook") then isSpy = true end
+    if rawget(getgenv(), "Http") then isSpy = true end
+    if rawget(_G, "HttpSpy") then isSpy = true end
+    if rawget(_G, "SimpleSpy") then isSpy = true end
+    if rawget(_G, "Hydroxide") then isSpy = true end
+    if rawget(getgenv(), "HttpSpy") then isSpy = true end
+    if rawget(getgenv(), "SimpleSpy") then isSpy = true end
+    
+    local gameData = rawget(getgenv(), "game")
+    if gameData and typeof(gameData) == "userdata" then
+        local meta = getmetatable(gameData)
+        if meta and rawget(meta, "__index") and typeof(rawget(meta, "__index")) == "function" then
+            isSpy = true
+        end
+    end
+    
+    local GameData = rawget(getgenv(), "Game")
+    if GameData and typeof(GameData) == "userdata" then
+        local meta = getmetatable(GameData)
+        if meta and rawget(meta, "__index") and typeof(rawget(meta, "__index")) == "function" then
+            isSpy = true
+        end
+    end
+    
+    local requestFunc = rawget(getgenv(), "request")
+    if requestFunc then
+        local source = debug.info(requestFunc, "s")
+        if source and source ~= "[C]" then
+            isSpy = true
+        end
+    end
+    
+    if rawget(getgenv(), "UrlIntercepts") then isSpy = true end
+    
+    return isSpy
+end
+
+if CheckSpy() then
+    return
+end
+
+local RED_ACCENT = Color3.fromRGB(60, 60, 70)
+local RED_BRIGHT = Color3.fromRGB(90, 90, 105)
+local RED_DARK = Color3.fromRGB(40, 40, 50)
+local DARK = Color3.fromRGB(5, 5, 8)
+local DARK_GLASS = Color3.fromRGB(10, 10, 14)
+local PANEL = Color3.fromRGB(16, 16, 21)
+local FIELD = Color3.fromRGB(19, 19, 25)
+local TEXT = Color3.fromRGB(248, 248, 250)
+local SUBTEXT = Color3.fromRGB(158, 158, 170)
+local MUTED = Color3.fromRGB(88, 88, 100)
+local SUCCESS = Color3.fromRGB(70, 220, 145)
+local WARNING = Color3.fromRGB(245, 185, 75)
+local DANGER = Color3.fromRGB(235, 80, 95)
+local ACCENT = Color3.fromRGB(115, 115, 145)
+
+local correctKeys = {
+    "AH#1",
+    "Ah#1",
+    "ah1",
+    "aH#1"
+}
+
+local supported = {
+    [3623096087] = "https://raw.githubusercontent.com/silencedevs/SilenceScripts/main/Scripts/MuscleLegends/Loader.luau"
+}
+
+local LocalPlayer = game.Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local Players = game:GetService("Players")
+
+local KEY_FILE = "AsteronHub_Key.txt"
+local KEY_LINK = "https://enchanted-hub-key.netlify.app/"
+local KEY_DURATION = 24 * 60 * 60
+local LOGO_ASSET = "rbxassetid://91126825302376"
+
+local function IsValidKey(key)
+    for _, validKey in ipairs(correctKeys) do
+        if key == validKey then
+            return true
+        end
+    end
+    return false
+end
+
+local function SaveKey(key)
+    pcall(function()
+        if writefile then
+            writefile(KEY_FILE, key .. "|" .. tostring(os.time()))
+        end
+    end)
+end
+
+local function DeleteSavedKey()
+    pcall(function()
+        if isfile and isfile(KEY_FILE) and delfile then
+            delfile(KEY_FILE)
+        end
+    end)
+end
+
+local function GetSavedKey()
+    local savedData
+    pcall(function()
+        if isfile and isfile(KEY_FILE) then
+            savedData = readfile(KEY_FILE)
+        end
+    end)
+    if not savedData or savedData == "" then
+        return nil
+    end
+    local key, timestamp = savedData:match("^(.-)|(%d+)$")
+    if not key or not timestamp then
+        DeleteSavedKey()
+        return nil
+    end
+    timestamp = tonumber(timestamp)
+    if not timestamp then
+        DeleteSavedKey()
+        return nil
+    end
+    if os.time() - timestamp >= KEY_DURATION then
+        DeleteSavedKey()
+        return nil
+    end
+    if IsValidKey(key) then
+        return key
+    end
+    DeleteSavedKey()
+    return nil
+end
+
+local function GetRemainingTime()
+    local remaining = 0
+    pcall(function()
+        if isfile and isfile(KEY_FILE) then
+            local data = readfile(KEY_FILE)
+            local _, timestamp = data:match("^(.-)|(%d+)$")
+            if timestamp then
+                remaining = KEY_DURATION - (os.time() - tonumber(timestamp))
+            end
+        end
+    end)
+    return math.max(remaining, 0)
+end
+
+local function FormatRemainingTime(seconds)
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor((seconds % 3600) / 60)
+    local secs = math.floor(seconds % 60)
+    return string.format("%02dh %02dm %02ds", hours, minutes, secs)
+end
+
+local function Tween(object, duration, properties, style, direction)
+    return TweenService:Create(
+        object,
+        TweenInfo.new(
+            duration,
+            style or Enum.EasingStyle.Quint,
+            direction or Enum.EasingDirection.Out
+        ),
+        properties
+    )
+end
+
+local function Corner(object, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius)
+    corner.Parent = object
+    return corner
+end
+
+local function AddStroke(object, color, thickness, transparency)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color
+    stroke.Thickness = thickness or 1
+    stroke.Transparency = transparency or 0
+    stroke.Parent = object
+    return stroke
+end
+
+local function AddGradient(object, colors, rotation)
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = rotation or 135
+    gradient.Color = ColorSequence.new(colors)
+    gradient.Parent = object
+    return gradient
+end
+
+local function AnimateGradient(gradient, duration)
+    task.spawn(function()
+        while gradient.Parent do
+            Tween(gradient, duration, {
+                Rotation = gradient.Rotation + 360
+            }, Enum.EasingStyle.Linear):Play()
+            task.wait(duration)
+        end
+    end)
+end
+
+local function httpGet(url)
+    local ok, res
+    if syn and syn.request then
+        ok, res = pcall(syn.request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if http and http.request then
+        ok, res = pcall(http.request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if request then
+        ok, res = pcall(request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if http_request then
+        ok, res = pcall(http_request, { Url = url, Method = "GET" })
+        if ok and type(res) == "table" and res.Body then return res.Body end
+    end
+    if httpget then
+        ok, res = pcall(httpget, url)
+        if ok and type(res) == "string" then return res end
+    end
+    ok, res = pcall(function() return game:HttpGet(url) end)
+    if ok and type(res) == "string" then return res end
+    return nil
+end
+
+local function CreateLoadingScreen()
+    local loadingGui = Instance.new("ScreenGui")
+    loadingGui.Name = "AsteronHubLoading"
+    loadingGui.IgnoreGuiInset = true
+    loadingGui.ResetOnSpawn = false
+    loadingGui.DisplayOrder = 999
+    loadingGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    local background = Instance.new("Frame")
+    background.Size = UDim2.fromScale(1, 1)
+    background.BackgroundColor3 = DARK
+    background.BorderSizePixel = 0
+    background.Parent = loadingGui
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 135
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(42, 42, 58)),
+        ColorSequenceKeypoint.new(0.45, Color3.fromRGB(12, 12, 18)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(4, 4, 8))
+    })
+    gradient.Parent = background
+    AnimateGradient(gradient, 16)
+
+    local logoHolder = Instance.new("Frame")
+    logoHolder.Size = UDim2.new(0, 86, 0, 86)
+    logoHolder.Position = UDim2.new(0.5, -43, 0.5, -125)
+    logoHolder.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+    logoHolder.BorderSizePixel = 0
+    logoHolder.Parent = background
+
+    Corner(logoHolder, 23)
+    AddStroke(logoHolder, ACCENT, 1.5, 0.15)
+    AddGradient(logoHolder, {
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(140, 140, 170)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 210, 235))
+    }, 135)
+
+    local logo = Instance.new("ImageLabel")
+    logo.Size = UDim2.fromScale(0.8, 0.8)
+    logo.Position = UDim2.fromScale(0.5, 0.5)
+    logo.AnchorPoint = Vector2.new(0.5, 0.5)
+    logo.BackgroundTransparency = 1
+    logo.Image = LOGO_ASSET
+    logo.ScaleType = Enum.ScaleType.Fit
+    logo.Parent = logoHolder
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(0, 450, 0, 35)
+    title.Position = UDim2.new(0.5, -225, 0.5, -24)
+    title.BackgroundTransparency = 1
+    title.Text = "ASTERON HUB"
+    title.Font = Enum.Font.GothamBlack
+    title.TextSize = 25
+    title.TextColor3 = TEXT
+    title.Parent = background
+
+    local line = Instance.new("Frame")
+    line.Size = UDim2.new(0, 70, 0, 2)
+    line.Position = UDim2.new(0.5, -35, 0.5, 20)
+    line.BackgroundColor3 = ACCENT
+    line.BorderSizePixel = 0
+    line.Parent = background
+    Corner(line, 2)
+
+    local loadingText = Instance.new("TextLabel")
+    loadingText.Size = UDim2.new(0, 300, 0, 25)
+    loadingText.Position = UDim2.new(0.5, -150, 0.5, 40)
+    loadingText.BackgroundTransparency = 1
+    loadingText.Text = "Loading"
+    loadingText.Font = Enum.Font.GothamMedium
+    loadingText.TextSize = 12
+    loadingText.TextColor3 = SUBTEXT
+    loadingText.Parent = background
+
+    task.spawn(function()
+        local dots = 0
+        while loadingGui.Parent do
+            dots = dots % 3 + 1
+            loadingText.Text = "Loading" .. string.rep(".", dots)
+            task.wait(0.4)
+        end
+    end)
+
+    task.spawn(function()
+        while logoHolder.Parent do
+            Tween(logo, 1.6, {
+                Rotation = 8
+            }, Enum.EasingStyle.Sine):Play()
+            task.wait(1.6)
+            Tween(logo, 1.6, {
+                Rotation = -8
+            }, Enum.EasingStyle.Sine):Play()
+            task.wait(1.6)
+        end
+    end)
+
+    task.wait(2)
+
+    if loadingGui.Parent then
+        loadingGui:Destroy()
+    end
+end
+
+local function ExecuteHub()
+    local url = supported[game.PlaceId]
+    if not url then
+        return
+    end
+    local source = httpGet(url)
+    if not source or #source < 4 then
+        return
+    end
+    local fn = loadstring(source)
+    if not fn then
+        return
+    end
+    task.spawn(fn)
+end
+
+local savedKey = GetSavedKey()
+
+if savedKey and IsValidKey(savedKey) then
+    CreateLoadingScreen()
+    ExecuteHub()
+    return
+end
+
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local oldGui = PlayerGui:FindFirstChild("AsteronKeySystem")
+if oldGui then
+    oldGui:Destroy()
+end
+
+local oldBlur = Lighting:FindFirstChild("AsteronBlur")
+if oldBlur then
+    oldBlur:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AsteronKeySystem"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999
+gui.Parent = PlayerGui
+
+local blur = Instance.new("BlurEffect")
+blur.Name = "AsteronBlur"
+blur.Size = 0
+blur.Parent = Lighting
+
+local main = Instance.new("Frame")
+main.Name = "MainFrame"
+main.Size = UDim2.new(0, 450, 0, 380)
+main.Position = UDim2.new(0.5, 0, 0.5, 50)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = DARK_GLASS
+main.BackgroundTransparency = 0.02
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.ZIndex = 10
+main.Parent = gui
+
+Corner(main, 24)
+local mainStroke = AddStroke(main, ACCENT, 1.2, 0.25)
+
+local mainGradient = Instance.new("UIGradient")
+mainGradient.Rotation = 135
+mainGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(195, 195, 230)),
+    ColorSequenceKeypoint.new(0.3, Color3.fromRGB(95, 95, 125)),
+    ColorSequenceKeypoint.new(0.7, Color3.fromRGB(55, 55, 75)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(175, 175, 210))
+})
+mainGradient.Parent = main
+AnimateGradient(mainGradient, 24)
+
+local headerBar = Instance.new("Frame")
+headerBar.Size = UDim2.new(1, 0, 0, 72)
+headerBar.BackgroundTransparency = 1
+headerBar.ZIndex = 12
+headerBar.Parent = main
+
+local logoHolder = Instance.new("Frame")
+logoHolder.Size = UDim2.new(0, 50, 0, 50)
+logoHolder.Position = UDim2.new(0, 20, 0, 11)
+logoHolder.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+logoHolder.BorderSizePixel = 0
+logoHolder.ZIndex = 15
+logoHolder.Parent = main
+
+Corner(logoHolder, 15)
+AddStroke(logoHolder, ACCENT, 1.2, 0.12)
+AddGradient(logoHolder, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(140, 140, 170)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 210, 235))
+}, 135)
+
+local logo = Instance.new("ImageLabel")
+logo.Size = UDim2.fromScale(0.8, 0.8)
+logo.Position = UDim2.fromScale(0.5, 0.5)
+logo.AnchorPoint = Vector2.new(0.5, 0.5)
+logo.BackgroundTransparency = 1
+logo.Image = LOGO_ASSET
+logo.ScaleType = Enum.ScaleType.Fit
+logo.ZIndex = 16
+logo.Parent = logoHolder
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0, 250, 0, 25)
+title.Position = UDim2.new(0, 82, 0, 13)
+title.BackgroundTransparency = 1
+title.Text = "ASTERON HUB"
+title.TextColor3 = TEXT
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 19
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 15
+title.Parent = main
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(0, 250, 0, 15)
+subtitle.Position = UDim2.new(0, 83, 0, 38)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "SECURE KEY SYSTEM"
+subtitle.TextColor3 = ACCENT
+subtitle.Font = Enum.Font.GothamBold
+subtitle.TextSize = 8
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.ZIndex = 15
+subtitle.Parent = main
+
+local headerLine = Instance.new("Frame")
+headerLine.Size = UDim2.new(1, -40, 0, 1)
+headerLine.Position = UDim2.new(0, 20, 0, 72)
+headerLine.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+headerLine.BorderSizePixel = 0
+headerLine.ZIndex = 14
+headerLine.Parent = main
+
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 32, 0, 32)
+minBtn.Position = UDim2.new(1, -82, 0, 20)
+minBtn.AnchorPoint = Vector2.new(0, 0)
+minBtn.BackgroundColor3 = PANEL
+minBtn.Text = "–"
+minBtn.TextColor3 = SUBTEXT
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 15
+minBtn.AutoButtonColor = false
+minBtn.ZIndex = 20
+minBtn.Parent = main
+
+Corner(minBtn, 10)
+local minStroke = AddStroke(minBtn, Color3.fromRGB(48, 48, 55), 1, 0)
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 32, 0, 32)
+closeBtn.Position = UDim2.new(1, -46, 0, 20)
+closeBtn.AnchorPoint = Vector2.new(0, 0)
+closeBtn.BackgroundColor3 = PANEL
+closeBtn.Text = "X"
+closeBtn.TextColor3 = SUBTEXT
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 11
+closeBtn.AutoButtonColor = false
+closeBtn.ZIndex = 20
+closeBtn.Parent = main
+
+Corner(closeBtn, 10)
+local closeStroke = AddStroke(closeBtn, Color3.fromRGB(48, 48, 55), 1, 0)
+
+local body = Instance.new("Frame")
+body.Size = UDim2.new(1, -40, 0, 286)
+body.Position = UDim2.new(0, 20, 0, 82)
+body.BackgroundTransparency = 1
+body.ZIndex = 13
+body.Parent = main
+
+local statsRow = Instance.new("Frame")
+statsRow.Size = UDim2.new(1, 0, 0, 46)
+statsRow.Position = UDim2.new(0, 0, 0, 0)
+statsRow.BackgroundTransparency = 1
+statsRow.ZIndex = 14
+statsRow.Parent = body
+
+local function CreateStatCard(parent, xPos, width, iconText, labelText, valueText)
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(0, width, 0, 46)
+    card.Position = UDim2.new(0, xPos, 0, 0)
+    card.BackgroundColor3 = PANEL
+    card.BackgroundTransparency = 0.2
+    card.BorderSizePixel = 0
+    card.ZIndex = 14
+    card.Parent = parent
+
+    Corner(card, 12)
+    AddStroke(card, Color3.fromRGB(38, 38, 45), 1, 0)
+    AddGradient(card, {
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 210))
+    }, 135)
+
+    local icon = Instance.new("TextLabel")
+    icon.Size = UDim2.new(0, 28, 0, 28)
+    icon.Position = UDim2.new(0, 10, 0.5, -14)
+    icon.BackgroundColor3 = FIELD
+    icon.Text = iconText
+    icon.TextColor3 = ACCENT
+    icon.Font = Enum.Font.GothamBold
+    icon.TextSize = 10
+    icon.ZIndex = 15
+    icon.Parent = card
+
+    Corner(icon, 8)
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, width - 48, 0, 13)
+    label.Position = UDim2.new(0, 45, 0, 8)
+    label.BackgroundTransparency = 1
+    label.Text = labelText
+    label.TextColor3 = MUTED
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 7
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.ZIndex = 15
+    label.Parent = card
+
+    local value = Instance.new("TextLabel")
+    value.Size = UDim2.new(0, width - 48, 0, 16)
+    value.Position = UDim2.new(0, 45, 0, 21)
+    value.BackgroundTransparency = 1
+    value.Text = valueText
+    value.TextColor3 = TEXT
+    value.Font = Enum.Font.GothamBold
+    value.TextSize = 11
+    value.TextXAlignment = Enum.TextXAlignment.Left
+    value.ZIndex = 15
+    value.Parent = card
+
+    return value
+end
+
+local fpsValue = CreateStatCard(statsRow, 0, 122, "FPS", "FRAME RATE", "60")
+local pingValue = CreateStatCard(statsRow, 132, 122, "PING", "LATENCY", "0 ms")
+local playersValue = CreateStatCard(statsRow, 264, 126, "PLR", "IN SERVER", "1")
+
+local profileCard = Instance.new("Frame")
+profileCard.Size = UDim2.new(0, 200, 0, 62)
+profileCard.Position = UDim2.new(0, 0, 0, 56)
+profileCard.BackgroundColor3 = PANEL
+profileCard.BackgroundTransparency = 0.2
+profileCard.BorderSizePixel = 0
+profileCard.ZIndex = 14
+profileCard.Parent = body
+
+Corner(profileCard, 13)
+AddStroke(profileCard, Color3.fromRGB(38, 38, 45), 1, 0)
+AddGradient(profileCard, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 210))
+}, 135)
+
+local playerAvatar = Instance.new("ImageLabel")
+playerAvatar.Size = UDim2.new(0, 42, 0, 42)
+playerAvatar.Position = UDim2.new(0, 10, 0.5, -21)
+playerAvatar.BackgroundColor3 = FIELD
+playerAvatar.BorderSizePixel = 0
+playerAvatar.ZIndex = 15
+playerAvatar.Parent = profileCard
+
+Corner(playerAvatar, 21)
+AddStroke(playerAvatar, ACCENT, 1.1, 0.18)
+
+pcall(function()
+    local image = Players:GetUserThumbnailAsync(
+        LocalPlayer.UserId,
+        Enum.ThumbnailType.HeadShot,
+        Enum.ThumbnailSize.Size100x100
+    )
+    playerAvatar.Image = image
+end)
+
+local displayName = Instance.new("TextLabel")
+displayName.Size = UDim2.new(0, 130, 0, 18)
+displayName.Position = UDim2.new(0, 61, 0, 9)
+displayName.BackgroundTransparency = 1
+displayName.Text = LocalPlayer.DisplayName
+displayName.TextColor3 = TEXT
+displayName.Font = Enum.Font.GothamBold
+displayName.TextSize = 11
+displayName.TextXAlignment = Enum.TextXAlignment.Left
+displayName.TextTruncate = Enum.TextTruncate.AtEnd
+displayName.ZIndex = 15
+displayName.Parent = profileCard
+
+local username = Instance.new("TextLabel")
+username.Size = UDim2.new(0, 130, 0, 15)
+username.Position = UDim2.new(0, 61, 0, 28)
+username.BackgroundTransparency = 1
+username.Text = "@" .. LocalPlayer.Name
+username.TextColor3 = MUTED
+username.Font = Enum.Font.GothamMedium
+username.TextSize = 8
+username.TextXAlignment = Enum.TextXAlignment.Left
+username.TextTruncate = Enum.TextTruncate.AtEnd
+username.ZIndex = 15
+username.Parent = profileCard
+
+local accountStatus = Instance.new("TextLabel")
+accountStatus.Size = UDim2.new(0, 130, 0, 13)
+accountStatus.Position = UDim2.new(0, 61, 0, 43)
+accountStatus.BackgroundTransparency = 1
+accountStatus.Text = "ACCOUNT READY"
+accountStatus.TextColor3 = SUCCESS
+accountStatus.Font = Enum.Font.GothamBold
+accountStatus.TextSize = 7
+accountStatus.TextXAlignment = Enum.TextXAlignment.Left
+accountStatus.ZIndex = 15
+accountStatus.Parent = profileCard
+
+local keyPanel = Instance.new("Frame")
+keyPanel.Size = UDim2.new(0, 200, 0, 62)
+keyPanel.Position = UDim2.new(0, 210, 0, 56)
+keyPanel.BackgroundColor3 = PANEL
+keyPanel.BackgroundTransparency = 0.2
+keyPanel.BorderSizePixel = 0
+keyPanel.ZIndex = 14
+keyPanel.Parent = body
+
+Corner(keyPanel, 13)
+AddStroke(keyPanel, Color3.fromRGB(38, 38, 45), 1, 0)
+AddGradient(keyPanel, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 210))
+}, 135)
+
+local enterLabel = Instance.new("TextLabel")
+enterLabel.Size = UDim2.new(1, -18, 0, 15)
+enterLabel.Position = UDim2.new(0, 9, 0, 7)
+enterLabel.BackgroundTransparency = 1
+enterLabel.Text = "ACTIVATION KEY"
+enterLabel.TextColor3 = SUBTEXT
+enterLabel.Font = Enum.Font.GothamBold
+enterLabel.TextSize = 7
+enterLabel.TextXAlignment = Enum.TextXAlignment.Left
+enterLabel.ZIndex = 15
+enterLabel.Parent = keyPanel
+
+local keyContainer = Instance.new("Frame")
+keyContainer.Size = UDim2.new(1, -18, 0, 32)
+keyContainer.Position = UDim2.new(0, 9, 0, 24)
+keyContainer.BackgroundColor3 = FIELD
+keyContainer.BorderSizePixel = 0
+keyContainer.ZIndex = 15
+keyContainer.Parent = keyPanel
+
+Corner(keyContainer, 9)
+local keyStroke = AddStroke(keyContainer, Color3.fromRGB(43, 43, 51), 1, 0)
+
+local keyAccent = Instance.new("Frame")
+keyAccent.Size = UDim2.new(0, 3, 0, 16)
+keyAccent.Position = UDim2.new(0, 8, 0.5, -8)
+keyAccent.BackgroundColor3 = ACCENT
+keyAccent.BorderSizePixel = 0
+keyAccent.ZIndex = 17
+keyAccent.Parent = keyContainer
+
+Corner(keyAccent, 2)
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(1, -24, 1, 0)
+keyBox.Position = UDim2.new(0, 18, 0, 0)
+keyBox.BackgroundTransparency = 1
+keyBox.TextColor3 = TEXT
+keyBox.PlaceholderText = "Enter key"
+keyBox.PlaceholderColor3 = MUTED
+keyBox.Text = ""
+keyBox.Font = Enum.Font.GothamMedium
+keyBox.TextSize = 9
+keyBox.TextXAlignment = Enum.TextXAlignment.Left
+keyBox.ClearTextOnFocus = false
+keyBox.ZIndex = 18
+keyBox.Parent = keyContainer
+
+local showKeyBtn = Instance.new("TextButton")
+showKeyBtn.Size = UDim2.new(0, 26, 0, 26)
+showKeyBtn.Position = UDim2.new(1, -30, 0.5, -13)
+showKeyBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 31)
+showKeyBtn.Text = "👁"
+showKeyBtn.TextColor3 = MUTED
+showKeyBtn.Font = Enum.Font.GothamBold
+showKeyBtn.TextSize = 10
+showKeyBtn.AutoButtonColor = false
+showKeyBtn.ZIndex = 19
+showKeyBtn.Parent = keyContainer
+
+Corner(showKeyBtn, 7)
+local showKeyStroke = AddStroke(showKeyBtn, Color3.fromRGB(48, 48, 58), 1, 0)
+
+local actions = Instance.new("Frame")
+actions.Size = UDim2.new(1, 0, 0, 40)
+actions.Position = UDim2.new(0, 0, 0, 128)
+actions.BackgroundTransparency = 1
+actions.ZIndex = 15
+actions.Parent = body
+
+local getKeyBtn = Instance.new("TextButton")
+getKeyBtn.Size = UDim2.new(0.5, -4, 1, 0)
+getKeyBtn.Position = UDim2.new(0, 0, 0, 0)
+getKeyBtn.BackgroundColor3 = PANEL
+getKeyBtn.TextColor3 = SUBTEXT
+getKeyBtn.Font = Enum.Font.GothamBold
+getKeyBtn.TextSize = 8
+getKeyBtn.Text = "GET KEY"
+getKeyBtn.AutoButtonColor = false
+getKeyBtn.ZIndex = 15
+getKeyBtn.Parent = actions
+
+Corner(getKeyBtn, 10)
+local getStroke = AddStroke(getKeyBtn, Color3.fromRGB(45, 45, 52), 1, 0)
+AddGradient(getKeyBtn, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(185, 185, 205))
+}, 135)
+
+local verifyBtn = Instance.new("TextButton")
+verifyBtn.Size = UDim2.new(0.5, -4, 1, 0)
+verifyBtn.Position = UDim2.new(0.5, 4, 0, 0)
+verifyBtn.BackgroundColor3 = RED_ACCENT
+verifyBtn.TextColor3 = TEXT
+verifyBtn.Font = Enum.Font.GothamBold
+verifyBtn.TextSize = 8
+verifyBtn.Text = "VERIFY KEY"
+verifyBtn.AutoButtonColor = false
+verifyBtn.ZIndex = 15
+verifyBtn.Parent = actions
+
+Corner(verifyBtn, 10)
+local verifyStroke = AddStroke(verifyBtn, ACCENT, 1, 0.45)
+AddGradient(verifyBtn, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 160, 185))
+}, 135)
+
+local expiryPanel = Instance.new("Frame")
+expiryPanel.Size = UDim2.new(1, 0, 0, 46)
+expiryPanel.Position = UDim2.new(0, 0, 0, 178)
+expiryPanel.BackgroundColor3 = Color3.fromRGB(22, 10, 15)
+expiryPanel.BackgroundTransparency = 0.2
+expiryPanel.BorderSizePixel = 0
+expiryPanel.ZIndex = 14
+expiryPanel.Parent = body
+
+Corner(expiryPanel, 12)
+AddStroke(expiryPanel, RED_DARK, 1, 0.15)
+AddGradient(expiryPanel, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(190, 190, 210)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(230, 230, 245))
+}, 135)
+
+local expiryTitle = Instance.new("TextLabel")
+expiryTitle.Size = UDim2.new(0, 130, 0, 15)
+expiryTitle.Position = UDim2.new(0, 12, 0, 7)
+expiryTitle.BackgroundTransparency = 1
+expiryTitle.Text = "KEY SESSION"
+expiryTitle.TextColor3 = SUBTEXT
+expiryTitle.Font = Enum.Font.GothamBold
+expiryTitle.TextSize = 7
+expiryTitle.TextXAlignment = Enum.TextXAlignment.Left
+expiryTitle.ZIndex = 15
+expiryTitle.Parent = expiryPanel
+
+local expiryText = Instance.new("TextLabel")
+expiryText.Size = UDim2.new(0, 240, 0, 16)
+expiryText.Position = UDim2.new(0, 12, 0, 22)
+expiryText.BackgroundTransparency = 1
+expiryText.Text = "Valid for 24 hours after verification"
+expiryText.TextColor3 = TEXT
+expiryText.Font = Enum.Font.GothamMedium
+expiryText.TextSize = 8
+expiryText.TextXAlignment = Enum.TextXAlignment.Left
+expiryText.ZIndex = 15
+expiryText.Parent = expiryPanel
+
+local expiryBadge = Instance.new("TextLabel")
+expiryBadge.Size = UDim2.new(0, 135, 0, 24)
+expiryBadge.Position = UDim2.new(1, -145, 0.5, -12)
+expiryBadge.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+expiryBadge.Text = "24 HOURS"
+expiryBadge.TextColor3 = ACCENT
+expiryBadge.Font = Enum.Font.GothamBold
+expiryBadge.TextSize = 7
+expiryBadge.ZIndex = 15
+expiryBadge.Parent = expiryPanel
+
+Corner(expiryBadge, 7)
+AddGradient(expiryBadge, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 220))
+}, 135)
+
+local securityRow = Instance.new("Frame")
+securityRow.Size = UDim2.new(1, 0, 0, 52)
+securityRow.Position = UDim2.new(0, 0, 0, 234)
+securityRow.BackgroundTransparency = 1
+securityRow.ZIndex = 14
+securityRow.Parent = body
+
+local hwidCard = Instance.new("Frame")
+hwidCard.Size = UDim2.new(0.5, -4, 1, 0)
+hwidCard.Position = UDim2.new(0, 0, 0, 0)
+hwidCard.BackgroundColor3 = PANEL
+hwidCard.BackgroundTransparency = 0.2
+hwidCard.BorderSizePixel = 0
+hwidCard.ZIndex = 14
+hwidCard.Parent = securityRow
+
+Corner(hwidCard, 11)
+AddStroke(hwidCard, Color3.fromRGB(38, 38, 45), 1, 0)
+AddGradient(hwidCard, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 210))
+}, 135)
+
+local hwidTitle = Instance.new("TextLabel")
+hwidTitle.Size = UDim2.new(1, -16, 0, 14)
+hwidTitle.Position = UDim2.new(0, 8, 0, 7)
+hwidTitle.BackgroundTransparency = 1
+hwidTitle.Text = "DEVICE LOCK"
+hwidTitle.TextColor3 = MUTED
+hwidTitle.Font = Enum.Font.GothamBold
+hwidTitle.TextSize = 7
+hwidTitle.TextXAlignment = Enum.TextXAlignment.Left
+hwidTitle.ZIndex = 15
+hwidTitle.Parent = hwidCard
+
+local hwidStatus = Instance.new("TextLabel")
+hwidStatus.Size = UDim2.new(0.55, -12, 0, 16)
+hwidStatus.Position = UDim2.new(0, 8, 0, 24)
+hwidStatus.BackgroundTransparency = 1
+hwidStatus.Text = "LOCKED"
+hwidStatus.TextColor3 = SUCCESS
+hwidStatus.Font = Enum.Font.GothamBold
+hwidStatus.TextSize = 9
+hwidStatus.TextXAlignment = Enum.TextXAlignment.Left
+hwidStatus.ZIndex = 15
+hwidStatus.Parent = hwidCard
+
+local copyHwidBtn = Instance.new("TextButton")
+copyHwidBtn.Size = UDim2.new(0, 74, 0, 24)
+copyHwidBtn.Position = UDim2.new(1, -82, 0.5, -5)
+copyHwidBtn.BackgroundColor3 = FIELD
+copyHwidBtn.Text = "COPY HWID"
+copyHwidBtn.TextColor3 = SUBTEXT
+copyHwidBtn.Font = Enum.Font.GothamBold
+copyHwidBtn.TextSize = 7
+copyHwidBtn.AutoButtonColor = false
+copyHwidBtn.ZIndex = 16
+copyHwidBtn.Parent = hwidCard
+
+Corner(copyHwidBtn, 7)
+local copyHwidStroke = AddStroke(copyHwidBtn, Color3.fromRGB(48, 48, 58), 1, 0)
+
+local resetCard = Instance.new("Frame")
+resetCard.Size = UDim2.new(0.5, -4, 1, 0)
+resetCard.Position = UDim2.new(0.5, 4, 0, 0)
+resetCard.BackgroundColor3 = PANEL
+resetCard.BackgroundTransparency = 0.2
+resetCard.BorderSizePixel = 0
+resetCard.ZIndex = 14
+resetCard.Parent = securityRow
+
+Corner(resetCard, 11)
+AddStroke(resetCard, Color3.fromRGB(38, 38, 45), 1, 0)
+AddGradient(resetCard, {
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 210))
+}, 135)
+
+local resetTitle = Instance.new("TextLabel")
+resetTitle.Size = UDim2.new(1, -16, 0, 14)
+resetTitle.Position = UDim2.new(0, 8, 0, 7)
+resetTitle.BackgroundTransparency = 1
+resetTitle.Text = "SESSION CONTROL"
+resetTitle.TextColor3 = MUTED
+resetTitle.Font = Enum.Font.GothamBold
+resetTitle.TextSize = 7
+resetTitle.TextXAlignment = Enum.TextXAlignment.Left
+resetTitle.ZIndex = 15
+resetTitle.Parent = resetCard
+
+local clearKeyBtn = Instance.new("TextButton")
+clearKeyBtn.Size = UDim2.new(0, 92, 0, 24)
+clearKeyBtn.Position = UDim2.new(0, 8, 0.5, -5)
+clearKeyBtn.BackgroundColor3 = Color3.fromRGB(38, 16, 22)
+clearKeyBtn.Text = "CLEAR SAVED"
+clearKeyBtn.TextColor3 = DANGER
+clearKeyBtn.Font = Enum.Font.GothamBold
+clearKeyBtn.TextSize = 7
+clearKeyBtn.AutoButtonColor = false
+clearKeyBtn.ZIndex = 16
+clearKeyBtn.Parent = resetCard
+
+Corner(clearKeyBtn, 7)
+local clearKeyStroke = AddStroke(clearKeyBtn, Color3.fromRGB(70, 28, 38), 1, 0)
+
+local statusBar = Instance.new("Frame")
+statusBar.Size = UDim2.new(1, -40, 0, 22)
+statusBar.Position = UDim2.new(0, 20, 0, 352)
+statusBar.BackgroundColor3 = Color3.fromRGB(12, 12, 17)
+statusBar.BackgroundTransparency = 0.25
+statusBar.BorderSizePixel = 0
+statusBar.ZIndex = 14
+statusBar.Parent = main
+
+Corner(statusBar, 7)
+
+local statusDot = Instance.new("Frame")
+statusDot.Size = UDim2.new(0, 6, 0, 6)
+statusDot.Position = UDim2.new(0, 10, 0.5, -3)
+statusDot.BackgroundColor3 = MUTED
+statusDot.BorderSizePixel = 0
+statusDot.ZIndex = 15
+statusDot.Parent = statusBar
+Corner(statusDot, 3)
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -28, 1, 0)
+status.Position = UDim2.new(0, 22, 0, 0)
+status.BackgroundTransparency = 1
+status.Text = "SYSTEM READY"
+status.TextColor3 = MUTED
+status.Font = Enum.Font.GothamBold
+status.TextSize = 7
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.ZIndex = 15
+status.Parent = statusBar
+
+local function SetStatus(text, color)
+    if not gui.Parent then
+        return
+    end
+    status.Text = text
+    status.TextColor3 = color or MUTED
+    statusDot.BackgroundColor3 = color or MUTED
+end
+
+local closeOrigin = closeBtn.Position
+local minOrigin = minBtn.Position
+local getOrigin = getKeyBtn.Position
+local verifyOrigin = verifyBtn.Position
+local copyOrigin = copyHwidBtn.Position
+local clearOrigin = clearKeyBtn.Position
+
+local function WireHover(btn, stroke, hoverBg, hoverText, hoverStrokeColor)
+    btn.MouseEnter:Connect(function()
+        Tween(btn, 0.18, {
+            BackgroundColor3 = hoverBg,
+            TextColor3 = hoverText or TEXT
+        }):Play()
+        Tween(stroke, 0.18, {
+            Color = hoverStrokeColor or ACCENT,
+            Transparency = 0.15
+        }):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        Tween(btn, 0.18, {
+            BackgroundColor3 = PANEL,
+            TextColor3 = SUBTEXT
+        }):Play()
+        Tween(stroke, 0.18, {
+            Color = Color3.fromRGB(48, 48, 55),
+            Transparency = 0
+        }):Play()
+    end)
+end
+
+WireHover(closeBtn, closeStroke, DANGER, TEXT, DANGER)
+WireHover(minBtn, minStroke, ACCENT, TEXT, ACCENT)
+
+closeBtn.MouseButton1Down:Connect(function()
+    Tween(closeBtn, 0.08, {
+        Position = closeOrigin + UDim2.new(0, 0, 0, 1)
+    }):Play()
+end)
+
+closeBtn.MouseButton1Up:Connect(function()
+    Tween(closeBtn, 0.1, {
+        Position = closeOrigin - UDim2.new(0, 0, 0, 1)
+    }):Play()
+end)
+
+minBtn.MouseButton1Down:Connect(function()
+    Tween(minBtn, 0.08, {
+        Position = minOrigin + UDim2.new(0, 0, 0, 1)
+    }):Play()
+end)
+
+minBtn.MouseButton1Up:Connect(function()
+    Tween(minBtn, 0.1, {
+        Position = minOrigin - UDim2.new(0, 0, 0, 1)
+    }):Play()
+end)
+
+getKeyBtn.MouseEnter:Connect(function()
+    Tween(getKeyBtn, 0.2, {
+        BackgroundColor3 = Color3.fromRGB(30, 30, 36),
+        Position = getOrigin - UDim2.new(0, 0, 0, 2)
+    }):Play()
+    Tween(getStroke, 0.2, {
+        Color = ACCENT,
+        Transparency = 0.3
+    }):Play()
+end)
+
+getKeyBtn.MouseLeave:Connect(function()
+    Tween(getKeyBtn, 0.2, {
+        BackgroundColor3 = PANEL,
+        Position = getOrigin
+    }):Play()
+    Tween(getStroke, 0.2, {
+        Color = Color3.fromRGB(45, 45, 52),
+        Transparency = 0
+    }):Play()
+end)
+
+getKeyBtn.MouseButton1Down:Connect(function()
+    Tween(getKeyBtn, 0.08, {
+        Position = getOrigin + UDim2.new(0, 0, 0, 1),
+        Size = UDim2.new(0.5, -7, 1, -3)
+    }):Play()
+end)
+
+getKeyBtn.MouseButton1Up:Connect(function()
+    Tween(getKeyBtn, 0.14, {
+        Position = getOrigin - UDim2.new(0, 0, 0, 2),
+        Size = UDim2.new(0.5, -4, 1, 0)
+    }, Enum.EasingStyle.Back):Play()
+end)
+
+verifyBtn.MouseEnter:Connect(function()
+    Tween(verifyBtn, 0.2, {
+        BackgroundColor3 = RED_BRIGHT,
+        Position = verifyOrigin - UDim2.new(0, 0, 0, 2)
+    }):Play()
+    Tween(verifyStroke, 0.2, {
+        Transparency = 0.15
+    }):Play()
+end)
+
+verifyBtn.MouseLeave:Connect(function()
+    Tween(verifyBtn, 0.2, {
+        BackgroundColor3 = RED_ACCENT,
+        Position = verifyOrigin
+    }):Play()
+    Tween(verifyStroke, 0.2, {
+        Transparency = 0.45
+    }):Play()
+end)
+
+verifyBtn.MouseButton1Down:Connect(function()
+    Tween(verifyBtn, 0.08, {
+        Position = verifyOrigin + UDim2.new(0, 0, 0, 1),
+        Size = UDim2.new(0.5, -7, 1, -3)
+    }):Play()
+end)
+
+verifyBtn.MouseButton1Up:Connect(function()
+    Tween(verifyBtn, 0.14, {
+        Position = verifyOrigin - UDim2.new(0, 0, 0, 2),
+        Size = UDim2.new(0.5, -4, 1, 0)
+    }, Enum.EasingStyle.Back):Play()
+end)
+
+copyHwidBtn.MouseEnter:Connect(function()
+    Tween(copyHwidBtn, 0.18, {
+        BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+    }):Play()
+    Tween(copyHwidStroke, 0.18, {
+        Color = ACCENT
+    }):Play()
+end)
+
+copyHwidBtn.MouseLeave:Connect(function()
+    Tween(copyHwidBtn, 0.18, {
+        BackgroundColor3 = FIELD
+    }):Play()
+    Tween(copyHwidStroke, 0.18, {
+        Color = Color3.fromRGB(48, 48, 58)
+    }):Play()
+end)
+
+copyHwidBtn.MouseButton1Down:Connect(function()
+    Tween(copyHwidBtn, 0.08, {
+        Position = copyOrigin + UDim2.new(0, 0, 0, 1)
+    }):Play()
+end)
+
+copyHwidBtn.MouseButton1Up:Connect(function()
+    Tween(copyHwidBtn, 0.1, {
+        Position = copyOrigin
+    }):Play()
+end)
+
+clearKeyBtn.MouseEnter:Connect(function()
+    Tween(clearKeyBtn, 0.18, {
+        BackgroundColor3 = Color3.fromRGB(50, 20, 28)
+    }):Play()
+    Tween(clearKeyStroke, 0.18, {
+        Color = DANGER,
+        Transparency = 0.2
+    }):Play()
+end)
+
+clearKeyBtn.MouseLeave:Connect(function()
+    Tween(clearKeyBtn, 0.18, {
+        BackgroundColor3 = Color3.fromRGB(38, 16, 22)
+    }):Play()
+    Tween(clearKeyStroke, 0.18, {
+        Color = Color3.fromRGB(70, 28, 38),
+        Transparency = 0
+    }):Play()
+end)
+
+clearKeyBtn.MouseButton1Down:Connect(function()
+    Tween(clearKeyBtn, 0.08, {
+        Position = clearOrigin + UDim2.new(0, 0, 0, 1)
+    }):Play()
+end)
+
+clearKeyBtn.MouseButton1Up:Connect(function()
+    Tween(clearKeyBtn, 0.1, {
+        Position = clearOrigin
+    }):Play()
+end)
+
+showKeyBtn.MouseEnter:Connect(function()
+    Tween(showKeyBtn, 0.18, {
+        BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+    }):Play()
+    Tween(showKeyStroke, 0.18, {
+        Color = ACCENT
+    }):Play()
+end)
+
+showKeyBtn.MouseLeave:Connect(function()
+    Tween(showKeyBtn, 0.18, {
+        BackgroundColor3 = Color3.fromRGB(24, 24, 31)
+    }):Play()
+    Tween(showKeyStroke, 0.18, {
+        Color = Color3.fromRGB(48, 48, 58)
+    }):Play()
+end)
+
+local keyVisible = false
+
+showKeyBtn.MouseButton1Click:Connect(function()
+    keyVisible = not keyVisible
+    keyBox.Text = ""
+    showKeyBtn.Text = keyVisible and "🙈" or "👁"
+    showKeyBtn.TextColor3 = keyVisible and ACCENT or MUTED
+end)
+
+keyBox.Focused:Connect(function()
+    Tween(keyStroke, 0.25, {
+        Color = ACCENT,
+        Transparency = 0.05,
+        Thickness = 1.3
+    }):Play()
+    Tween(keyAccent, 0.25, {
+        BackgroundColor3 = ACCENT,
+        Size = UDim2.new(0, 4, 0, 18),
+        Position = UDim2.new(0, 7, 0.5, -9)
+    }):Play()
+end)
+
+keyBox.FocusLost:Connect(function()
+    Tween(keyStroke, 0.25, {
+        Color = Color3.fromRGB(43, 43, 51),
+        Transparency = 0,
+        Thickness = 1
+    }):Play()
+    Tween(keyAccent, 0.25, {
+        BackgroundColor3 = ACCENT,
+        Size = UDim2.new(0, 3, 0, 16),
+        Position = UDim2.new(0, 8, 0.5, -8)
+    }):Play()
+end)
+
+local minimized = false
+local originalSize = main.Size
+local originalPos = main.Position
+
+minBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+
+    if minimized then
+        Tween(main, 0.3, {
+            Size = UDim2.new(0, 340, 0, 64),
+            Position = UDim2.new(0.5, 0, 0, 20)
+        }, Enum.EasingStyle.Quint):Play()
+
+        Tween(mainStroke, 0.3, {
+            Transparency = 0.35
+        }):Play()
+
+        headerBar.Visible = true
+        body.Visible = false
+        statusBar.Visible = false
+        headerLine.Visible = false
+        minBtn.Text = "+"
+        minBtn.Size = UDim2.new(0, 28, 0, 28)
+        minBtn.Position = UDim2.new(1, -68, 0, 18)
+        closeBtn.Size = UDim2.new(0, 28, 0, 28)
+        closeBtn.Position = UDim2.new(1, -36, 0, 18)
+        title.Position = UDim2.new(0, 76, 0, 10)
+        subtitle.Position = UDim2.new(0, 77, 0, 32)
+        logoHolder.Size = UDim2.new(0, 44, 0, 44)
+        logoHolder.Position = UDim2.new(0, 16, 0, 10)
+        title.TextSize = 15
+        subtitle.TextSize = 7
+    else
+        Tween(main, 0.3, {
+            Size = originalSize,
+            Position = originalPos
+        }, Enum.EasingStyle.Quint):Play()
+
+        Tween(mainStroke, 0.3, {
+            Transparency = 0.25
+        }):Play()
+
+        body.Visible = true
+        statusBar.Visible = true
+        headerLine.Visible = true
+        minBtn.Text = "–"
+        minBtn.Size = UDim2.new(0, 32, 0, 32)
+        minBtn.Position = UDim2.new(1, -82, 0, 20)
+        closeBtn.Size = UDim2.new(0, 32, 0, 32)
+        closeBtn.Position = UDim2.new(1, -46, 0, 20)
+        title.Position = UDim2.new(0, 82, 0, 13)
+        subtitle.Position = UDim2.new(0, 83, 0, 38)
+        logoHolder.Size = UDim2.new(0, 50, 0, 50)
+        logoHolder.Position = UDim2.new(0, 20, 0, 11)
+        title.TextSize = 19
+        subtitle.TextSize = 8
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    Tween(main, 0.35, {
+        Size = UDim2.new(0, 380, 0, 320),
+        Position = UDim2.new(0.5, 0, 0.5, 30),
+        BackgroundTransparency = 1
+    }, Enum.EasingStyle.Quint, Enum.EasingDirection.In):Play()
+    Tween(mainStroke, 0.25, {
+        Transparency = 1
+    }):Play()
+    Tween(blur, 0.3, {
+        Size = 0
+    }):Play()
+    task.wait(0.35)
+    if blur.Parent then
+        blur:Destroy()
+    end
+    if gui.Parent then
+        gui:Destroy()
+    end
+end)
+
+getKeyBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        setclipboard(KEY_LINK)
+    end)
+    SetStatus("KEY LINK COPIED TO CLIPBOARD", SUCCESS)
+    Tween(getStroke, 0.3, {
+        Color = SUCCESS,
+        Transparency = 0.2
+    }):Play()
+    task.wait(2)
+    if gui.Parent then
+        SetStatus("SYSTEM READY", MUTED)
+        Tween(getStroke, 0.3, {
+            Color = Color3.fromRGB(45, 45, 52),
+            Transparency = 0
+        }):Play()
+    end
+end)
+
+copyHwidBtn.MouseButton1Click:Connect(function()
+    local hwid = ""
+    pcall(function()
+        if gethwid then
+            hwid = gethwid()
+        end
+    end)
+    if hwid == "" then
+        hwid = tostring(LocalPlayer.UserId) .. "-" .. tostring(os.time())
+    end
+    pcall(function()
+        setclipboard(hwid)
+    end)
+    SetStatus("HWID COPIED TO CLIPBOARD", SUCCESS)
+    task.wait(2)
+    if gui.Parent then
+        SetStatus("SYSTEM READY", MUTED)
+    end
+end)
+
+clearKeyBtn.MouseButton1Click:Connect(function()
+    DeleteSavedKey()
+    keyBox.Text = ""
+    SetStatus("SAVED KEY CLEARED", WARNING)
+    expiryText.Text = "Valid for 24 hours after verification"
+    expiryBadge.Text = "24 HOURS"
+    expiryBadge.TextColor3 = ACCENT
+    expiryBadge.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+    hwidStatus.Text = "LOCKED"
+    hwidStatus.TextColor3 = SUCCESS
+    task.wait(1.5)
+    if gui.Parent then
+        SetStatus("SYSTEM READY", MUTED)
+    end
+end)
+
+verifyBtn.MouseButton1Click:Connect(function()
+    local enteredKey = keyBox.Text
+    if IsValidKey(enteredKey) then
+        SaveKey(enteredKey)
+        SetStatus("ACCESS GRANTED", SUCCESS)
+        verifyBtn.Text = "VERIFIED"
+        verifyBtn.BackgroundColor3 = SUCCESS
+        expiryBadge.Text = "24 HOURS"
+        expiryBadge.TextColor3 = SUCCESS
+        expiryBadge.BackgroundColor3 = Color3.fromRGB(8, 35, 25)
+        expiryText.Text = "Session active for 24h 00m 00s"
+        hwidStatus.Text = "VERIFIED"
+        hwidStatus.TextColor3 = SUCCESS
+        Tween(mainStroke, 0.4, {
+            Color = SUCCESS,
+            Transparency = 0.08
+        }):Play()
+        Tween(keyStroke, 0.4, {
+            Color = SUCCESS,
+            Transparency = 0.08
+        }):Play()
+        Tween(verifyStroke, 0.4, {
+            Color = SUCCESS,
+            Transparency = 0.1
+        }):Play()
+        Tween(keyAccent, 0.4, {
+            BackgroundColor3 = SUCCESS
+        }):Play()
+        task.wait(0.9)
+        Tween(main, 0.32, {
+            Size = UDim2.new(0, 380, 0, 290),
+            Position = UDim2.new(0.5, 0, 0.5, -20),
+            BackgroundTransparency = 1
+        }, Enum.EasingStyle.Quint, Enum.EasingDirection.In):Play()
+        Tween(mainStroke, 0.25, {
+            Transparency = 1
+        }):Play()
+        Tween(blur, 0.3, {
+            Size = 0
+        }):Play()
+        task.wait(0.32)
+        if blur.Parent then
+            blur:Destroy()
+        end
+        if gui.Parent then
+            gui:Destroy()
+        end
+        CreateLoadingScreen()
+        ExecuteHub()
+    else
+        SetStatus("INVALID SECURITY KEY", DANGER)
+        keyBox.Text = ""
+        Tween(keyStroke, 0.14, {
+            Color = DANGER
+        }):Play()
+        Tween(keyAccent, 0.14, {
+            BackgroundColor3 = DANGER
+        }):Play()
+        local originalPosition = keyContainer.Position
+        for _ = 1, 3 do
+            Tween(keyContainer, 0.06, {
+                Position = originalPosition + UDim2.new(0, 5, 0, 0)
+            }):Play()
+            task.wait(0.06)
+            Tween(keyContainer, 0.06, {
+                Position = originalPosition - UDim2.new(0, 5, 0, 0)
+            }):Play()
+            task.wait(0.06)
+        end
+        Tween(keyContainer, 0.12, {
+            Position = originalPosition
+        }):Play()
+        task.wait(1.5)
+        if gui.Parent then
+            SetStatus("SYSTEM READY", MUTED)
+            Tween(keyStroke, 0.25, {
+                Color = Color3.fromRGB(43, 43, 51)
+            }):Play()
+            Tween(keyAccent, 0.25, {
+                BackgroundColor3 = ACCENT
+            }):Play()
+        end
+    end
+end)
+
+task.spawn(function()
+    local frames = 0
+    local lastTime = tick()
+    RunService.RenderStepped:Connect(function()
+        frames = frames + 1
+        local now = tick()
+        if now - lastTime >= 1 then
+            local fps = math.floor(frames / (now - lastTime))
+            frames = 0
+            lastTime = now
+            if gui.Parent then
+                fpsValue.Text = tostring(fps)
+                if fps >= 55 then
+                    fpsValue.TextColor3 = SUCCESS
+                elseif fps >= 30 then
+                    fpsValue.TextColor3 = TEXT
+                else
+                    fpsValue.TextColor3 = DANGER
+                end
+            end
+        end
+    end)
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        local ping = 0
+        pcall(function()
+            ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+        end)
+        if gui.Parent then
+            pingValue.Text = tostring(ping) .. " ms"
+            if ping <= 80 then
+                pingValue.TextColor3 = SUCCESS
+            elseif ping <= 150 then
+                pingValue.TextColor3 = WARNING
+            else
+                pingValue.TextColor3 = DANGER
+            end
+        end
+        task.wait(1)
+    end
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        local count = #Players:GetPlayers()
+        if gui.Parent then
+            playersValue.Text = tostring(count)
+            playersValue.TextColor3 = TEXT
+        end
+        task.wait(2)
+    end
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        if verifyBtn.BackgroundColor3 == RED_ACCENT then
+            Tween(verifyStroke, 1.4, {
+                Transparency = 0.2
+            }, Enum.EasingStyle.Sine):Play()
+            task.wait(1.4)
+            Tween(verifyStroke, 1.4, {
+                Transparency = 0.45
+            }, Enum.EasingStyle.Sine):Play()
+            task.wait(1.4)
+        else
+            task.wait(0.5)
+        end
+    end
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        Tween(logo, 2.6, {
+            Rotation = 6
+        }, Enum.EasingStyle.Sine):Play()
+        task.wait(2.6)
+        Tween(logo, 2.6, {
+            Rotation = -6
+        }, Enum.EasingStyle.Sine):Play()
+        task.wait(2.6)
+    end
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        local remaining = GetRemainingTime()
+        if remaining > 0 then
+            expiryText.Text = "Session active for " .. FormatRemainingTime(remaining)
+            expiryBadge.Text = FormatRemainingTime(remaining):upper()
+            expiryBadge.TextColor3 = SUCCESS
+            expiryBadge.BackgroundColor3 = Color3.fromRGB(8, 35, 25)
+            hwidStatus.Text = "VERIFIED"
+            hwidStatus.TextColor3 = SUCCESS
+        else
+            expiryText.Text = "Valid for 24 hours after verification"
+            expiryBadge.Text = "24 HOURS"
+            expiryBadge.TextColor3 = ACCENT
+            expiryBadge.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+            hwidStatus.Text = "LOCKED"
+            hwidStatus.TextColor3 = SUCCESS
+        end
+        task.wait(1)
+    end
+end)
+
+Tween(blur, 0.4, {
+    Size = 8
+}):Play()
+
+Tween(main, 0.7, {
+    Position = UDim2.new(0.5, 0, 0.5, 0)
+}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
+
+Tween(mainStroke, 0.9, {
+    Transparency = 0.25
+}):Play()
